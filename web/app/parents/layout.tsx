@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ParentProvider } from "./parent-provider";
+import { attemptSignal, ATTEMPT_MS, changedHash, ENTRY_MS, LINK_PATTERN, POST_OPTIONS, SESSION_ENDPOINT } from "./parent-entry";
 
 export const metadata: Metadata = {
   title: "Averia — успеваемость класса",
@@ -9,22 +10,34 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// This runs in the initial document, before React/Next hydration. The URL fragment
-// must never enter router history, page props, logs or browser storage. Only the
-// result of the exchange is handed to React; the credential is an HttpOnly cookie.
+// Start the exchange and scrub the fragment before Next hydration. Expose a
+// cancellable request, never the secret itself, to the retry loop.
 const exchange = `(() => {
-  if (!location.hash) return;
-  const code = location.hash.slice(1);
-  history.replaceState(history.state, "", location.pathname);
-  window.__averiaParentEntry = location.pathname === "/parents" &&
-    /^[A-Za-z0-9][A-Za-z0-9._-]{0,35}[.][A-Za-z0-9_-]{43}$/.test(code)
-    ? fetch("/api/parents/session", {
-        method: "POST", mode: "same-origin", credentials: "same-origin", redirect: "error",
-        referrerPolicy: "no-referrer", cache: "no-store",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({code}), signal: AbortSignal.timeout?.(10000)
-      }).catch(() => null)
-    : Promise.resolve("invalid");
+  const changedHash = (${changedHash.toString()});
+  const receive = (event) => {
+    let code = event ? changedHash(event) : location.hash;
+    if (!code) return;
+    code = code.slice(1);
+    if (location.hash) history.replaceState(history.state, "", location.pathname);
+    const previous = window.__averiaParentEntry;
+    if (previous && previous !== "invalid") previous.controller.abort();
+    window.__averiaParentEntry = "invalid";
+    const classId = ${LINK_PATTERN}.exec(code)?.[1];
+    if (location.pathname !== "/parents" || !classId) return;
+    const controller = new AbortController();
+    const limit = setTimeout(() => controller.abort(), ${ENTRY_MS});
+    controller.signal.addEventListener("abort", () => { code = ""; clearTimeout(limit); }, {once: true});
+    const timeout = (${attemptSignal.toString()});
+    const post = () => fetch("${SESSION_ENDPOINT}", {
+      ...${JSON.stringify(POST_OPTIONS)},
+      signal: timeout(controller, ${ATTEMPT_MS}),
+      body: JSON.stringify({code})
+    }).catch(() => null);
+    window.__averiaParentEntry = { classId, controller, post, first: post() };
+  };
+  window.addEventListener("hashchange", receive);
+  window.__averiaStopParentBootstrap = () => window.removeEventListener("hashchange", receive);
+  receive();
 })();`;
 
 export default function ParentLayout({ children }: { children: ReactNode }) {

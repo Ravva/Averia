@@ -1,5 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { AppwriteException } from "node-appwrite";
 import { type NextRequest, NextResponse } from "next/server";
 import { canAccessClass } from "./repository";
 import { parentStore, type ParentGrant } from "./parent-repository";
@@ -137,9 +139,28 @@ export function currentViewer(request: NextRequest) {
   return validate(request.cookies.get(COOKIE)?.value ?? "");
 }
 
+function temporaryReadFailure(error: unknown) {
+  if (error instanceof AppwriteException) return [408, 500, 502, 503, 504].includes(error.code);
+  // Node's fetch exposes deadline expiry and transport errors directly.
+  return (error instanceof DOMException && error.name === "TimeoutError") ||
+    (error instanceof TypeError && error.message === "fetch failed");
+}
+
+async function validateExchange(viewer: string, signal: AbortSignal) {
+  try {
+    return await validate(viewer);
+  } catch (error) {
+    if (signal.aborted || !temporaryReadFailure(error)) throw error;
+    await delay(150, undefined, { signal });
+    // Start from the grant again; it may have expired or been revoked/rotated
+    // while Appwrite was unavailable. The exchange performs no database writes.
+    return validate(viewer);
+  }
+}
+
 export async function exchange(request: NextRequest) {
   const viewer = viewerFromLink(await bodyField(request, "code"));
-  const { room, expiresAt } = await validate(viewer);
+  const { room, expiresAt } = await validateExchange(viewer, request.signal);
   const response = privateJson({ classId: room.id, expiresAt });
   // Absolute expiry, not a fresh 7 days on every exchange. All reads also check milliseconds.
   response.cookies.set(COOKIE, viewer, {

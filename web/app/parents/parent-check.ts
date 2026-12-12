@@ -9,11 +9,14 @@ export const RETRY_MS = [2_000, 5_000, 15_000, 30_000, 60_000] as const;
 
 // Only a confirmed denial ends an established visit. A broken response never
 // grants access, but must not be reported as a revoked link either.
-export class AccessDenied extends Error {}
+export class AccessDenied extends Error {
+  constructor(readonly status?: number) { super(); }
+}
 
 export async function readReply(pending: Promise<Response | null | "invalid">): Promise<unknown> {
   const response = await pending;
-  if (response === "invalid" || (response && [401, 403, 404].includes(response.status))) throw new AccessDenied();
+  if (response === "invalid") throw new AccessDenied();
+  if (response && [401, 403, 404].includes(response.status)) throw new AccessDenied(response.status);
   if (response?.status !== 200) throw new Error("Session check unavailable");
   return response.json();
 }
