@@ -1,7 +1,7 @@
 import "server-only";
 import { AppwriteException } from "node-appwrite";
 import { DATABASE_ID, tablesDb } from "./appwrite";
-import { getClass, listClasses, listSnapshotsForClasses } from "./repository";
+import { listClasses, listSnapshotsForClasses, readClass } from "./repository";
 import { getSessionUser } from "./session";
 import type { User } from "@/lib/types";
 
@@ -24,7 +24,14 @@ function missingRow(error: unknown) {
 export const parentStore = {
   staff: getSessionUser,
   staffRoom: async (user: User, classId: string) => (await listClasses(user, classId))[0] ?? null,
-  room: getClass,
+  async room(classId: string) {
+    try {
+      return await readClass(classId);
+    } catch (error) {
+      if (missingRow(error)) return null;
+      throw error;
+    }
+  },
   snapshots: (classId: string) => listSnapshotsForClasses([classId]),
 
   async grant(classId: string): Promise<ParentGrant | null> {

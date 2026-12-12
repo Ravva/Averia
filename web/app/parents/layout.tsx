@@ -23,8 +23,8 @@ const exchange = `(() => {
         referrerPolicy: "no-referrer", cache: "no-store",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({code}), signal: AbortSignal.timeout?.(10000)
-      }).then(r => r.ok ? r.json() : null).catch(() => null)
-    : Promise.resolve(null);
+      }).catch(() => null)
+    : Promise.resolve("invalid");
 })();`;
 
 export default function ParentLayout({ children }: { children: ReactNode }) {

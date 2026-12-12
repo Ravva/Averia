@@ -161,15 +161,15 @@ export async function getInviteByToken(token: string): Promise<Invite | null> {
   return row ? toInvite(row) : null;
 }
 
+export async function readClass(id: string): Promise<ClassRoom> {
+  const row = await tablesDb().getRow({
+    databaseId: DATABASE_ID,
+    tableId: TABLES.classes,
+    rowId: id,
+  });
+  return toClass(row as unknown as Row);
+}
+
 export async function getClass(id: string): Promise<ClassRoom | null> {
-  try {
-    const row = await tablesDb().getRow({
-      databaseId: DATABASE_ID,
-      tableId: TABLES.classes,
-      rowId: id,
-    });
-    return toClass(row as unknown as Row);
-  } catch {
-    return null;
-  }
+  return readClass(id).catch(() => null);
 }
