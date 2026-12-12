@@ -26,23 +26,29 @@ function trunc(s: string, n: number): string {
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 }
 
-export function SubjectsBarChart({ payload }: { payload: Payload }) {
-  const reduceMotion = useReducedMotion();
-  const [active, setActive] = useState<number | null>(null);
+// Keep one SVG unit per CSS pixel, including in narrow dashboard columns.
+function usePlotWidth(minWidth: number) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(1200);
+  const [width, setWidth] = useState(minWidth);
 
   /* Measure only for SVG coordinates. CSS sizes the plot in the same frame
      as its container, without waiting for a ResizeObserver callback. */
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const measure = () => setWidth(Math.max(720, Math.round(el.clientWidth)));
+    const measure = () => setWidth(el.clientWidth);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  return { wrapRef, width: Math.max(minWidth, width) };
+}
+
+export function SubjectsBarChart({ payload }: { payload: Payload }) {
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState<number | null>(null);
+  const { wrapRef, width: W } = usePlotWidth(720);
 
   const subjects = [...payload.subjects]
     .filter((s) => s.avg !== null)
@@ -56,7 +62,6 @@ export function SubjectsBarChart({ payload }: { payload: Payload }) {
   const ticks: number[] = [];
   for (let t = lo; t <= hi + 1e-9; t += 0.5) ticks.push(Number(t.toFixed(1)));
 
-  const W = width;
   const labelRight = 330;
   const plotLeft = 346;
   const plotRight = W - 92;
@@ -149,12 +154,13 @@ function MetricLine({
   const gid = useId();
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState<number | null>(null);
-  const W = 320;
-  const H = 168;
-  const padL = 38;
-  const padR = 14;
-  const padT = 16;
-  const padB = 26;
+  const H = 188;
+  const padL = 58;
+  const padR = 28;
+  const padT = 32;
+  const padB = 32;
+  const minWidth = Math.max(240, padL + padR + (points.length - 1) * 52);
+  const { wrapRef, width: W } = usePlotWidth(minWidth);
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const n = points.length;
@@ -166,12 +172,14 @@ function MetricLine({
   const area = `${padL},${padT + plotH} ${line} ${x(n - 1)},${padT + plotH}`;
   const refY = y(Math.min(hi, Math.max(lo, refValue)));
   const lastY = y(points[n - 1].value);
-  const refTextY = lastY < refY + 12 ? refY + 14 : refY - 5;
+  const refTextY = lastY < refY + 18 ? refY + 22 : refY - 8;
 
   return (
-    <div className="glass-surface p-5">
+    <div className="glass-surface min-w-0 p-5">
       <h3 className="micro-label mb-2">{title}</h3>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={title} className="block max-w-full">
+      <div ref={wrapRef} className="-mb-5 overflow-x-auto" style={{ minHeight: `calc(${H}px + 1.25rem)` }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} style={{ minWidth }}
+        preserveAspectRatio="none" role="img" aria-label={title}>
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--m5)" stopOpacity="0.10" />
@@ -200,7 +208,7 @@ function MetricLine({
           <g key={i} onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}>
             <circle cx={x(i)} cy={y(p.value)} r={active === i ? 6 : 3.25} fill="var(--paper-2)" stroke="var(--m5)" strokeWidth={2} pointerEvents="none" />
             {active === i && (
-              <text className="chart-bar-value" x={x(i)} y={Math.max(10, y(p.value) - 8)} textAnchor="middle">
+              <text className="chart-bar-value" x={x(i)} y={y(p.value) - 10} textAnchor="middle">
                 {format(p.value)}
               </text>
             )}
@@ -212,6 +220,7 @@ function MetricLine({
           </g>
         ))}
       </svg>
+      </div>
     </div>
   );
 }

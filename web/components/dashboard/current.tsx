@@ -81,7 +81,7 @@ export function MarksCard({ payload }: { payload: Payload }) {
   const reduceMotion = useReducedMotion();
   const total = payload.kpis.marks;
   return (
-    <div className="glass-surface h-full p-6 sm:p-8">
+    <div className="@container glass-surface h-full p-6 sm:p-8">
       <h3 className="mb-6 text-xl font-bold tracking-tight">Распределение оценок</h3>
       <div className="flex h-2.5 overflow-hidden rounded-sm shadow-[inset_0_2px_5px_rgba(0,0,0,.13)]">
         {payload.marks.map((m, i) => {
@@ -99,18 +99,18 @@ export function MarksCard({ payload }: { payload: Payload }) {
           );
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-ink2">
+      <div className="mt-1 flex justify-between text-xs text-ink2">
         <span>0</span>
         <span>{total} {plural(total, "оценка", "оценки", "оценок")}</span>
       </div>
       <div className="mt-6 space-y-2.5">
         {payload.marks.map((m) => (
-          <div key={m.value} className="flex items-center gap-2.5 text-[13px]">
+          <div key={m.value} className="grid grid-cols-[auto_auto_1fr_4rem] items-center gap-x-2.5 text-sm @min-[22rem]:grid-cols-[auto_auto_1fr_auto_4rem]">
             <span className={cn("size-3.5 shrink-0 rounded-sm", MARK_BG[markTone(Number(m.value))])} />
             <span className="w-3 font-semibold">{m.value}</span>
-            <span className="flex-1 text-ink2">{MARK_LABELS[m.value]}</span>
-            <span className="font-semibold">{m.count}</span>
-            <span className="w-14 text-right text-ink2">{fmtPct(m.share)}</span>
+            <span className="col-span-2 text-ink2 @min-[22rem]:col-span-1">{MARK_LABELS[m.value]}</span>
+            <span className="col-start-3 font-semibold @min-[22rem]:col-start-auto">{m.count}</span>
+            <span className="w-16 shrink-0 text-right text-ink2">{fmtPct(m.share)}</span>
           </div>
         ))}
       </div>
@@ -147,20 +147,20 @@ export function CategoriesCard({ payload }: { payload: Payload }) {
       </div>
       <div className="mt-6 space-y-2.5">
         {payload.categories.map((c) => (
-          <div key={c.name} className="flex items-baseline gap-2 text-[13px]">
+          <div key={c.name} className="flex items-baseline gap-2 text-sm">
             <span className={cn("size-2.5 shrink-0 translate-y-[-1px] rounded-sm", CAT_TONE[c.name])} />
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="flex-1 cursor-help truncate">{c.name}</span>
+                <span className="flex-1 cursor-help">{c.name}</span>
               </TooltipTrigger>
               <TooltipContent>{c.hint}</TooltipContent>
             </Tooltip>
             <span className="font-semibold">{c.count}</span>
-            <span className="w-14 text-right text-ink2">{fmtPct(c.share)}</span>
+            <span className="w-16 shrink-0 text-right text-ink2">{fmtPct(c.share)}</span>
           </div>
         ))}
       </div>
-      <p className="mt-3 border-t border-rule2 pt-2 text-[11px] leading-snug text-ink2">
+      <p className="mt-3 border-t border-rule2 pt-2 text-xs leading-snug text-ink2">
         Категории не пересекаются: каждый ученик попадает ровно в одну.
       </p>
     </div>
@@ -170,9 +170,9 @@ export function CategoriesCard({ payload }: { payload: Payload }) {
 export function SubjectsCard({ payload }: { payload: Payload }) {
   return (
     <div className="glass-surface h-full p-6 sm:p-8">
-      <div className="mb-6 flex items-baseline justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
         <h3 className="text-xl font-bold tracking-tight">Средний балл по предметам</h3>
-        <span className="text-[11px] text-ink2">цвет — уровень среднего · пунктир — деления шкалы</span>
+        <span className="text-xs text-ink2">цвет — уровень среднего · пунктир — деления шкалы</span>
       </div>
       <SubjectsBarChart payload={payload} />
     </div>
@@ -190,14 +190,14 @@ export function StrongWeak({ payload }: { payload: Payload }) {
     tone: "m5" | "m2";
   }) => (
     <div>
-      <div className="mb-2 flex items-baseline justify-between border-b border-rule pb-1.5">
+      <div className="mb-2 flex items-baseline justify-between gap-3 border-b border-rule pb-1.5">
         <span className="micro-label">{label}</span>
-        <span className="micro-label">средний балл</span>
+        <span className="micro-label text-right">средний балл</span>
       </div>
       {items.length === 0 && <p className="text-sm text-ink2 italic">нет данных</p>}
       {items.map((s, i) => (
         <Rise key={s.name} delay={i * 0.05}>
-          <div className="flex items-center gap-2.5 border-b border-rule2 py-1.5 text-[13.5px] last:border-b-0">
+          <div className="flex items-center gap-2.5 border-b border-rule2 py-1.5 text-sm last:border-b-0">
             <span className={cn("size-2 shrink-0 rounded-sm", tone === "m5" ? "bg-m5" : "bg-m2")} />
             <span className="flex-1 truncate">{s.name}</span>
             <span className="font-semibold">{fmtNum(s.avg)}</span>
@@ -207,7 +207,7 @@ export function StrongWeak({ payload }: { payload: Payload }) {
     </div>
   );
   return (
-    <div className="grid gap-8 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
       <Block label="Сильные предметы" items={payload.strongSubjects} tone="m5" />
       <Block label="Слабые предметы" items={payload.weakSubjects} tone="m2" />
     </div>
@@ -230,11 +230,11 @@ export function GroupsCard({ payload }: { payload: Payload }) {
             <span className="ml-auto text-lg font-semibold">{g.items.length}</span>
           </div>
           {g.items.length === 0 ? (
-            <p className="text-[13px] text-ink2 italic">нет учеников</p>
+            <p className="text-sm text-ink2 italic">нет учеников</p>
           ) : (
             <ul className="space-y-0">
               {g.items.map((item) => (
-                <li key={item.name} className="border-t border-rule2 py-1 text-[13px] leading-snug first:border-t-0">
+                <li key={item.name} className="border-t border-rule2 py-1 text-sm leading-snug first:border-t-0">
                   <span className="font-medium">{item.name}</span>
                   {item.detail && <span className="block text-xs text-ink2">{item.detail}</span>}
                 </li>
@@ -256,7 +256,7 @@ export function AbsentCard({ payload }: { payload: Payload }) {
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {withMissing.map((s) => (
           <div key={s.name}>
-            <div className="border-b border-rule2 pb-1.5 text-[13px] font-medium">{s.name}</div>
+            <div className="border-b border-rule2 pb-1.5 text-sm font-medium">{s.name}</div>
             <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
               {s.missingStudents.map((name) => (
                 <li key={name} className="text-xs text-ink2">{name}</li>
@@ -266,11 +266,11 @@ export function AbsentCard({ payload }: { payload: Payload }) {
         ))}
       </div>
       {payload.noMarksStudents.length > 0 && (
-        <p className="mt-4 text-[13px] text-ink2">
+        <p className="mt-4 text-sm text-ink2">
           Совсем без оценок: <span className="font-medium text-ink">{payload.noMarksStudents.join(", ")}</span>
         </p>
       )}
-      <p className="mt-4 border-t border-rule2 pt-2 text-[11px] text-ink2">
+      <p className="mt-4 border-t border-rule2 pt-2 text-xs text-ink2">
         Отсутствующая оценка не считается нулём и не занижает средний балл предмета.
       </p>
     </div>

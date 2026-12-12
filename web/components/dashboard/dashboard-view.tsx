@@ -157,7 +157,7 @@ export function DashboardView({
               transition={{ duration: 0.2 }}
             >
               <TabsContent value="current">
-                <div className="scene-panel mb-4 grid min-h-[330px] items-end gap-7 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:p-12">
+                <div className="scene-panel mb-4 grid min-h-[330px] grid-cols-1 items-end gap-7 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:p-12">
                   <div className="relative z-10 max-w-[700px]">
                     <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-xl">
                       <Sparkles className="size-4 text-white" /> Класс {room.name} · данные на {curr.dataDate}
@@ -202,7 +202,7 @@ export function DashboardView({
                     <div id="comparison" className="mb-6 flex scroll-mt-20 flex-wrap items-center gap-3 text-sm">
                       <span className="text-ink2">{readOnly ? "От" : "Сравниваем"}</span>
                       <Select value={dynPrev.id} onValueChange={pickPrev}>
-                        <SelectTrigger className="w-36" aria-label={readOnly ? "От" : "Предыдущий срез"}>
+                        <SelectTrigger className="w-40" aria-label={readOnly ? "От" : "Предыдущий срез"}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -213,7 +213,7 @@ export function DashboardView({
                       </Select>
                       <span className="text-ink2">{readOnly ? "До" : "с"}</span>
                       <Select value={dynCurr.id} onValueChange={pickCurr}>
-                        <SelectTrigger className="w-36" aria-label={readOnly ? "До" : "Новый срез"}>
+                        <SelectTrigger className="w-40" aria-label={readOnly ? "До" : "Новый срез"}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

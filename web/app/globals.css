@@ -47,6 +47,9 @@
   --shadow-2: 0 24px 70px rgba(17, 43, 84, 0.18);
   --radius-control: 8px;
   --control-border: color-mix(in srgb, var(--rule) 35%, var(--ink-2));
+  /* Table copy is the reading floor. Respect larger browser defaults. */
+  --type-min: max(1rem, 16px);
+  --ui-font-size: var(--type-min);
   --ui-background: var(--paper-2);
   --ui-foreground: var(--ink);
   --ui-muted: var(--band);
@@ -103,6 +106,10 @@
 }
 
 @theme inline {
+  /* Compact styles keep their line spacing, not a smaller font. */
+  --text-xs: var(--type-min);
+  --text-sm: var(--type-min);
+  --text-base: var(--type-min);
   --color-paper: var(--paper);
   --color-paper2: var(--paper-2);
   --color-ink: var(--ink);
@@ -167,9 +174,16 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: var(--type-min);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Sonner ships its own fixed sizes outside the layer cascade. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"],
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  font-size: var(--type-min);
 }
 
 /* ---- scrollbar in the artifact's own language ---- */
@@ -202,20 +216,19 @@ body {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13.5px;
+  font-size: var(--type-min);
 }
 .atlas-table th {
   text-align: left;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-2);
   font-weight: 600;
-  padding: 7px 8px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--rule);
 }
 .atlas-table td {
-  padding: 6px 8px;
+  padding: 11px 10px;
   border-bottom: 1px solid var(--rule-2);
 }
 .atlas-table tbody tr:nth-child(even) td {
@@ -237,7 +250,7 @@ body {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--pill-ink);
-  padding: 6px 4px;
+  padding: 11px 4px;
 }
 .atlas-table td.cnt.z {
   color: var(--ink-2);
@@ -277,9 +290,9 @@ body {
   stroke-width: 1;
 }
 .chart-grid {
-  stroke: var(--rule);
+  stroke: var(--rule-2);
   stroke-width: 1;
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 2 6;
 }
 .chart-ref {
   stroke-width: 1.25;
@@ -287,15 +300,15 @@ body {
   fill: none;
 }
 .chart-axis-text {
-  font-size: 11.5px;
+  font-size: var(--type-min);
   fill: var(--ink-2);
 }
 .chart-bar-label {
-  font-size: 12px;
-  fill: var(--ink-2);
+  font-size: var(--type-min);
+  fill: var(--ink);
 }
 .chart-bar-value {
-  font-size: 12.5px;
+  font-size: var(--type-min);
   font-weight: 600;
   fill: var(--ink);
   paint-order: stroke;
@@ -304,7 +317,7 @@ body {
   stroke-linejoin: round;
 }
 .chart-ref-text {
-  font-size: 10.5px;
+  font-size: var(--type-min);
   font-weight: 600;
   paint-order: stroke;
   stroke: var(--paper-2);
@@ -313,8 +326,8 @@ body {
 }
 
 .micro-label {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: var(--type-min);
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   font-weight: 600;
   color: var(--ink-2);
@@ -328,7 +341,7 @@ body {
   min-width: 26px;
   padding: 1px 7px;
   border-radius: 2px;
-  font-size: 11.5px;
+  font-size: var(--type-min);
   font-weight: 600;
   color: var(--pill-ink);
   white-space: nowrap;
@@ -391,17 +404,6 @@ body::before {
   pointer-events: none;
   background: radial-gradient(120% 90% at 78% 8%, rgba(116, 178, 255, .16), transparent 62%);
 }
-
-
-.atlas-table { font-size: 14px; }
-.atlas-table th { padding: 12px 10px; }
-.atlas-table td { padding: 11px 10px; }
-.atlas-table tbody tr:hover td { background: var(--band); }
-.atlas-table td.cnt { padding: 11px 4px; }
-.micro-label { font-size: 12px; letter-spacing: .045em; }
-.chart-grid { stroke: var(--rule-2); stroke-dasharray: 2 6; }
-.chart-bar-label { fill: var(--ink); font-size: 13px; }
-.chart-bar-value { font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

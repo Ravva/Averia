@@ -115,11 +115,11 @@ export function DistributionBar() {
       </div>
       <div className="mt-4 space-y-1.5">
         {distribution.map((d) => (
-          <div key={d.mark} className="flex items-center gap-3 rounded-md px-1 text-sm transition-colors hover:bg-band" onMouseEnter={() => setActive(d.mark)} onMouseLeave={() => setActive(null)}>
+          <div key={d.mark} className="flex flex-wrap items-center gap-x-3 rounded-md px-1 text-sm transition-colors hover:bg-band" onMouseEnter={() => setActive(d.mark)} onMouseLeave={() => setActive(null)}>
             <span className="h-3.5 w-3.5 shrink-0 rounded-sm" style={{ background: d.color }} />
             <span className="w-3 font-semibold">{d.mark}</span>
             <span className="flex-1 text-ink2">{d.label}</span>
-            <span className="font-mono font-medium tabular-nums">{d.count}</span>
+            <span className="ml-auto font-mono font-medium tabular-nums">{d.count}</span>
             <span className="w-14 text-right font-mono text-ink2 tabular-nums">
               {d.share.toFixed(1).replace(".", ",")}%
             </span>

@@ -97,7 +97,7 @@ function ClassFormDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="flex items-end gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="grade">Параллель</Label>
               <Select value={grade} onValueChange={(v) => { setGrade(v); setError(""); }}>
@@ -143,7 +143,7 @@ function ClassFormDialog({
               {availableUsers.map((u) => (
                 <label
                   key={u.id}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm transition-colors hover:bg-band"
+                  className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 rounded-sm px-2 py-1.5 text-sm wrap-anywhere sm:grid-cols-[auto_minmax(0,1fr)_auto] transition-colors hover:bg-band"
                 >
                   <input
                     type="checkbox"
@@ -155,9 +155,8 @@ function ClassFormDialog({
                     }
                     className="size-4 accent-[var(--ink)]"
                   />
-                  <span className="flex-1">{u.name}</span>
-                  <span className="text-xs text-ink2">{u.email}</span>
-                  {u.role === "admin" && <Badge variant="secondary">админ</Badge>}
+                  <span>{u.name}<span className="block text-xs text-ink2">{u.email}</span></span>
+                  {u.role === "admin" && <Badge variant="secondary" className="col-start-2 justify-self-start sm:col-start-3">админ</Badge>}
                 </label>
               ))}
             </div>
@@ -269,7 +268,7 @@ export default function ClassesPage() {
           />
         </div>
         <Select value={sort} onValueChange={setSort}>
-          <SelectTrigger className="w-48" aria-label="Сортировка">
+          <SelectTrigger className="w-56" aria-label="Сортировка">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -290,7 +289,7 @@ export default function ClassesPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: i * 0.05 }}
-              className="glass-surface group p-6 transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[var(--shadow-2)]"
+              className="glass-surface group p-4 sm:p-6 transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[var(--shadow-2)]"
             >
               <div className="mb-3 flex items-start justify-between">
                 <span className="font-display text-3xl font-bold tracking-tight">{room.name}</span>
@@ -322,15 +321,15 @@ export default function ClassesPage() {
               <div className="grid grid-cols-3 gap-2 border-t border-rule2 pt-3 text-center">
                 <div>
                   <div className="text-lg font-semibold">{students || "—"}</div>
-                  <div className="text-[11px] text-ink2">{plural(students, "ученик", "ученика", "учеников")}</div>
+                  <div className="text-xs text-ink2">{plural(students, "ученик", "ученика", "учеников")}</div>
                 </div>
                 <div>
                   <div className="text-lg font-semibold">{fmtNum(avg)}</div>
-                  <div className="text-[11px] text-ink2">ср. балл</div>
+                  <div className="text-xs text-ink2">ср. балл</div>
                 </div>
                 <div>
                   <div className="text-lg font-semibold">{last ? last.dataDate.slice(0, 5) : "—"}</div>
-                  <div className="text-[11px] text-ink2">срез</div>
+                  <div className="text-xs text-ink2">срез</div>
                 </div>
               </div>
             </motion.div>

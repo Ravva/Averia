@@ -52,7 +52,7 @@ export function DynamicsLineChart() {
   const ticks = [4.0, 4.2, 4.4, 4.6, 4.8];
   const activePoint = active === null ? null : pts[active];
   const activeData = active === null ? null : dynamicsData[active];
-  const tooltipW = 132;
+  const tooltipW = 184;
   const tooltipH = 62;
   const tooltipX = activePoint
     ? Math.min(Math.max(activePoint.x - tooltipW / 2, padL), W - padR - tooltipW)
@@ -67,6 +67,7 @@ export function DynamicsLineChart() {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
+      style={{ minWidth: W }}
       role="group"
       aria-label="Динамика среднего балла. Наведите на точку или перейдите к ней клавишей Tab, чтобы увидеть значение."
       onMouseLeave={() => setActive(null)}
@@ -158,7 +159,7 @@ export function DynamicsLineChart() {
             fill="var(--paper-2)"
             stroke="var(--rule)"
           />
-          <text x={tooltipX + 12} y={tooltipY + 20} fontSize="11" fill="var(--ink-2)">
+          <text x={tooltipX + 12} y={tooltipY + 20} className="text-base" fill="var(--ink-2)">
             {activeData.period} · {activeData.marks} оценок
           </text>
           <text x={tooltipX + 12} y={tooltipY + 45} fontSize="20" fontWeight="600" fill="var(--ink)">
@@ -221,7 +222,7 @@ const isoLayers: IsoLayer[] = [
 ];
 
 export function IsometricLayers() {
-  const W = 760;
+  const W = 860;
   const cardW = 360;
   const cardH = 92;
   const skew = 0.42;
@@ -231,7 +232,7 @@ export function IsometricLayers() {
   const H = Math.ceil(contentBottom + 44);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Изометрическая диаграмма состава класса">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ minWidth: W }} role="img" aria-label="Изометрическая диаграмма состава класса">
       <rect x="0" y="0" width={W} height={H} rx="16" fill="var(--iso-canvas)" />
 
       {/* corner plus marks */}
@@ -299,7 +300,7 @@ export function IsometricLayers() {
                     x="18"
                     y={30 + ri * 22}
                     fill={r.highlight ? "var(--iso-text)" : "var(--iso-muted)"}
-                    fontSize="12.5"
+                    className="text-base"
                     fontFamily="inherit"
                   >
                     {r.label}
@@ -309,7 +310,7 @@ export function IsometricLayers() {
                     y={30 + ri * 22}
                     textAnchor="end"
                     fill={r.highlight ? layer.accent : "var(--iso-value)"}
-                    fontSize="12.5"
+                    className="text-base"
                     fontWeight="600"
                   >
                     {r.value}
@@ -334,13 +335,13 @@ export function IsometricLayers() {
             {/* callout */}
             <g>
               <rect x={callX - 14} y={callY - 22} width="24" height="18" rx="4" fill="none" stroke="var(--iso-connector)" />
-              <text x={callX - 2} y={callY - 9} textAnchor="middle" fill="var(--iso-muted)" fontSize="10.5" fontFamily="monospace">
+              <text x={callX - 2} y={callY - 9} textAnchor="middle" fill="var(--iso-muted)" className="text-base" fontFamily="monospace">
                 {layer.index}
               </text>
-              <text x={callX + 20} y={callY - 8} fill="var(--iso-text)" fontSize="16" fontWeight="600">
+              <text x={callX + 20} y={callY - 8} fill="var(--iso-text)" className="text-base" fontWeight="600">
                 {layer.title}
               </text>
-              <text x={callX + 20} y={callY + 14} fill="var(--iso-muted)" fontSize="12.5">
+              <text x={callX + 20} y={callY + 14} fill="var(--iso-muted)" className="text-base">
                 {layer.caption}
               </text>
             </g>

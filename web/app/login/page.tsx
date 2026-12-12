@@ -148,12 +148,12 @@ export default function LoginPage() {
 
           <div className="rounded-lg border border-rule2 bg-paper2 p-4">
             <p className="micro-label mb-3">Как войти</p>
-            <p className="text-[13px] leading-relaxed text-ink2">
+            <p className="text-sm leading-relaxed text-ink2">
               Пароль выдаёт администратор школы. Учётная запись учителя создаётся
               по одноразовой ссылке-приглашению: откройте её, задайте имя и пароль —
               и класс станет доступен.
             </p>
-            <p className="mt-3 text-[11px] leading-relaxed text-ink2">
+            <p className="mt-3 text-xs leading-relaxed text-ink2">
               Пароли хранятся в Appwrite Auth. Сессия живёт в httpOnly-cookie,
               в браузере пароля нет.
             </p>

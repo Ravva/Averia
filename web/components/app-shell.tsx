@@ -102,14 +102,14 @@ function Brand({ collapsed = false, onNavigate, readOnly }: {
       onClick={onNavigate}
       aria-label="Averia"
       title={collapsed ? "Averia" : undefined}
-      className="mt-9 mb-11 flex min-w-0 shrink-0 items-center gap-3 pl-[1.125rem]"
+      className="mt-4 mb-11 flex min-w-0 shrink-0 items-center gap-3 pl-[1.125rem]"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--scene)] text-white shadow-[0_12px_28px_rgba(25,77,150,.28)] ring-1 ring-white/25">
         <Orbit className="size-5" />
       </span>
       <span className={cn("leading-tight", styles.details)}>
-        <span className="block text-xl font-bold tracking-tight">Averia<span className="text-brand">.</span></span>
-        <span className="block text-xs text-ink2">данные об успеваемости</span>
+        <span className="block text-xl leading-6 font-bold tracking-tight">Averia<span className="text-brand">.</span></span>
+        <span className="block w-36 text-xs leading-tight whitespace-normal text-ink2">данные об успеваемости</span>
       </span>
     </Link>
   );
@@ -139,7 +139,7 @@ function UserBlock() {
             </span>
             <span className={cn("flex flex-1 flex-col items-start gap-0.5", styles.details)}>
               <span className="w-full truncate text-sm font-medium">{currentUser.name}</span>
-              <span className="w-full truncate text-[11px] text-ink2">{currentUser.email}</span>
+              <span className="w-full truncate text-xs text-ink2">{currentUser.email}</span>
               <Badge variant="secondary">{role}</Badge>
             </span>
           </button>

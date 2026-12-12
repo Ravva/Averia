@@ -27,22 +27,22 @@ function DistributionComparison({ previous, current }: {
   const peak = Math.max(1, ...columns.flatMap(({ row }) => GRADES.map((grade) => row.counts[grade])));
 
   return (
-    <section className="@container glass-surface min-w-0 p-4 sm:p-6">
+    <section className="@container glass-surface min-w-0 px-2 py-4 min-[22rem]:px-4 sm:p-6">
       <h2 className="text-xl font-bold tracking-tight">Распределение оценок</h2>
       <p className="mt-1 text-sm text-ink2">Число предметов с каждой оценкой</p>
-      <p className="mt-1 text-sm text-ink2 @min-[19rem]:hidden">{previous.label} → {current.label}</p>
+      <p className="mt-1 text-sm text-ink2 @min-[23rem]:hidden">{previous.label} → {current.label}</p>
       <table className="mt-4 w-full table-fixed text-center">
         <caption className="sr-only">Число оценённых предметов по оценкам</caption>
-        <thead className="border-b border-rule text-xs text-ink2 @min-[19rem]:text-sm">
+        <thead className="border-b border-rule text-sm tracking-tight text-ink2">
           <tr>
-            <th scope="col" className="w-12 pb-2 text-left @min-[19rem]:w-14">Оценка</th>
+            <th scope="col" className="w-16 pb-2 text-left">Оценка</th>
             {columns.map(({ label, snapshot }, i) => (
               <th scope="col" key={snapshot.id} className="pb-2">
                 {i === 0 ? "Было" : "Стало"}
-                <span className="hidden text-xs font-normal @min-[19rem]:block">{label}</span>
+                <span className="hidden text-xs font-normal @min-[23rem]:block">{label}</span>
               </th>
             ))}
-            <th scope="col" className="w-20 pb-2 @min-[19rem]:w-24">Изменение</th>
+            <th scope="col" className="w-24 pb-2">Изменение</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-rule2">
@@ -52,7 +52,7 @@ function DistributionComparison({ previous, current }: {
               <tr key={grade}>
                 <th scope="row" className="py-2"><GradeBadge grade={grade} /></th>
                 {columns.map(({ snapshot, row }) => (
-                  <td key={snapshot.id} className="px-1 font-semibold @min-[19rem]:px-2">
+                  <td key={snapshot.id} className="px-1 font-semibold @min-[23rem]:px-2">
                     {row.counts[grade]}
                     <span aria-hidden="true" className="mt-1 block h-2 rounded-full bg-band">
                       <motion.span
@@ -144,9 +144,10 @@ export function StudentHistory({ points, current }: {
   const [highlighted, setHighlighted] = useState<number | null>(null);
   const averages = points.map((p) => p.row?.avg).filter((v): v is number => v != null && Number.isFinite(v));
   const hasData = averages.length > 0;
-  const minWidth = Math.max(196, points.length * 74);
+  const spacing = points.some((point) => point.label.includes("№")) ? 104 : 74;
+  const minWidth = Math.max(196, points.length * spacing);
   const w = Math.max(width, minWidth);
-  const x = (index: number) => points.length === 1 ? w / 2 : 37 + (w - 74) * index / (points.length - 1);
+  const x = (index: number) => points.length === 1 ? w / 2 : spacing / 2 + (w - spacing) * index / (points.length - 1);
   const selectedX = x(points.indexOf(current));
 
   useLayoutEffect(() => {
@@ -186,7 +187,7 @@ export function StudentHistory({ points, current }: {
   function focusPoint(index: number) {
     const el = viewport.current;
     const cx = x(index);
-    if (el && (cx - 36 < el.scrollLeft || cx + 36 > el.scrollLeft + el.clientWidth)) {
+    if (el && (cx - spacing / 2 < el.scrollLeft || cx + spacing / 2 > el.scrollLeft + el.clientWidth)) {
       el.scrollLeft = cx - el.clientWidth / 2;
     }
     setHighlighted(index);
@@ -204,9 +205,9 @@ export function StudentHistory({ points, current }: {
       <h2 className="text-xl font-bold tracking-tight">История среднего балла</h2>
       <p className="mt-1 text-sm text-ink2">{points[0].label} → {points[points.length - 1].label}</p>
       <div className="mt-4 flex min-w-0">
-        <svg data-axis="average" className="shrink-0" width={32} height={height} aria-hidden="true">
+        <svg data-axis="average" className="shrink-0" width={40} height={height} aria-hidden="true">
           {ticks.map((grade, i) => i % 5 === 0 && (
-            <text key={grade} className="chart-axis-text" x={24} y={y(grade) + 4} textAnchor="end">
+            <text key={grade} className="chart-axis-text" x={32} y={y(grade) + 4} textAnchor="end">
               {fmtNum(grade, Number.isInteger(grade) ? 0 : 1)}
             </text>
           ))}

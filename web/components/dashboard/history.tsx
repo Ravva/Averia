@@ -33,19 +33,19 @@ export function HistoryView({
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-rule2 bg-paper2 px-4 py-3">
                 <div className="min-w-28">
                   <div className="text-sm font-semibold">{s.dataDate}</div>
-                  <div className="text-[11px] text-ink2">период с {s.periodStart || "—"}</div>
+                  <div className="text-xs text-ink2">период с {s.periodStart || "—"}</div>
                 </div>
-                <div className="text-[13px] text-ink2">
+                <div className="text-sm text-ink2">
                   ср. балл <span className="font-semibold text-ink">{fmtNum(s.payload.kpis.avg)}</span>
                 </div>
-                <div className="text-[13px] text-ink2">
+                <div className="text-sm text-ink2">
                   успев. <span className="font-semibold text-ink">{fmtPct(s.payload.kpis.success)}</span>
                 </div>
-                <div className="text-[13px] text-ink2">
+                <div className="text-sm text-ink2">
                   качество <span className="font-semibold text-ink">{fmtPct(s.payload.kpis.quality)}</span>
                 </div>
                 <div className="ml-auto flex items-center gap-3">
-                  <div className="text-right text-[11px] leading-tight text-ink2">
+                  <div className="text-right text-xs leading-tight text-ink2">
                     <div>загружено</div>
                     <div>{fmtDateTime(s.uploadedAt)}</div>
                   </div>

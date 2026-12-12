@@ -132,7 +132,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
                     id="invite-link-input"
                     readOnly
                     value={inviteLink(created.token)}
-                    className="font-mono text-xs select-all bg-paper flex-1"
+                    className="min-w-0 flex-1 bg-paper font-mono text-xs select-all"
                   />
                   <CopyLinkButton token={created.token} />
                 </div>
@@ -170,7 +170,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
               </div>
               <div className="space-y-1.5">
                 <Label>Права пользователя</Label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3 min-[24rem]:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setIsAdmin(false)}
@@ -288,14 +288,14 @@ export default function TeachersPage() {
       </div>
 
       <div className="mb-9">
-        <Table>
+        <Table className="min-w-[53rem]">
           <TableHeader>
             <TableRow>
               <TableHead className="w-[26%]">Учитель</TableHead>
               <TableHead className="w-[26%]">Email</TableHead>
               <TableHead className="w-[14%]">Роль</TableHead>
-              <TableHead className="w-[22%]">Классы</TableHead>
-              <TableHead className="w-[12%]">С нами с</TableHead>
+              <TableHead className="w-[20%]">Классы</TableHead>
+              <TableHead className="w-[14%]">С нами с</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -303,7 +303,7 @@ export default function TeachersPage() {
               <TableRow key={user.id}>
                 <TableCell>
                   <div className="flex items-center gap-2.5">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                       {user.name.slice(0, 1)}
                     </span>
                     <span className="truncate font-medium">{user.name}</span>
@@ -355,9 +355,9 @@ export default function TeachersPage() {
               transition={{ duration: 0.25, delay: i * 0.04 }}
               className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-md border border-rule2 bg-paper2 px-4 py-3"
             >
-              <div className="min-w-48">
+              <div className="min-w-48 wrap-anywhere">
                 <div className="text-sm font-medium">{inv.email}</div>
-                <div className="text-[11px] text-ink2">создано {fmtDateTime(inv.createdAt)}</div>
+                <div className="text-xs text-ink2">создано {fmtDateTime(inv.createdAt)}</div>
               </div>
               <div className="flex flex-wrap gap-1">
                 {classNames.map((n) => <Badge key={n} variant="outline">{n}</Badge>)}

@@ -22,7 +22,7 @@ function DeltaChip({ value, pp = false }: { value: number | null; pp?: boolean }
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-semibold",
+        "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm font-semibold",
         flat ? "bg-band text-ink2" : value > 0 ? "bg-m5/12 text-m5" : "bg-m2/12 text-m2",
       )}
     >
@@ -48,7 +48,7 @@ export function DynamicsView({
   return (
     <div>
       <Rise>
-        <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-rule bg-rule2 lg:grid-cols-4">
+        <div className="mb-8 grid gap-px min-[26rem]:grid-cols-2 overflow-hidden rounded-lg border border-rule bg-rule2 xl:grid-cols-4">
           {[
             { label: "Средний балл", now: fmtNum(curr.payload.kpis.avg), was: fmtNum(prev.payload.kpis.avg), delta: cmp.kpis.avg, pp: false },
             { label: "Успеваемость", now: `${fmtNum((curr.payload.kpis.success ?? 0) * 100, 1)}%`, was: `${fmtNum((prev.payload.kpis.success ?? 0) * 100, 1)}%`, delta: cmp.kpis.success, pp: true },
@@ -57,7 +57,7 @@ export function DynamicsView({
           ].map((item) => (
             <div key={item.label} className="bg-paper2 p-5">
               <div className="micro-label mb-2">{item.label}</div>
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-3xl font-semibold tracking-tight">{item.now}</span>
                 <span className="text-sm text-ink2">было {item.was}</span>
               </div>
@@ -79,9 +79,9 @@ export function DynamicsView({
                 <Rise key={s.name} delay={i * 0.05}>
                   <button
                     onClick={() => onSelectStudent(s.name)}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left transition-colors hover:border-rule"
+                    className="flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left transition-colors hover:border-rule"
                   >
-                    <span className="flex-1 truncate text-sm font-medium">{s.name}</span>
+                    <span className="min-w-32 flex-1 truncate text-sm font-medium max-sm:basis-full">{s.name}</span>
                     <span className="text-xs text-ink2">{fmtNum(s.prevAvg)} → {fmtNum(s.currAvg)}</span>
                     <DeltaChip value={s.delta} />
                   </button>
@@ -100,9 +100,9 @@ export function DynamicsView({
                 <Rise key={s.name} delay={i * 0.05}>
                   <button
                     onClick={() => onSelectStudent(s.name)}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left transition-colors hover:border-rule"
+                    className="flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left transition-colors hover:border-rule"
                   >
-                    <span className="flex-1 truncate text-sm font-medium">{s.name}</span>
+                    <span className="min-w-32 flex-1 truncate text-sm font-medium max-sm:basis-full">{s.name}</span>
                     <span className="text-xs text-ink2">{fmtNum(s.prevAvg)} → {fmtNum(s.currAvg)}</span>
                     <DeltaChip value={s.delta} />
                   </button>
@@ -122,8 +122,8 @@ export function DynamicsView({
               const d = s.delta ?? 0;
               const width = (Math.abs(d) / maxSubjDelta) * 50;
               return (
-                <div key={s.name} className="flex items-center gap-3 rounded-md px-2 py-1 text-[13px] transition-colors hover:bg-band">
-                  <span className="w-44 truncate font-medium sm:w-56" title={s.name}>{s.name}</span>
+                <div key={s.name} className="flex items-center gap-3 rounded-md px-2 py-1 text-sm transition-colors hover:bg-band">
+                  <span className="w-32 truncate font-medium sm:w-56" title={s.name}>{s.name}</span>
                   <div className="relative h-4 flex-1">
                     <div className="absolute inset-y-0 left-1/2 w-px bg-rule" />
                     <motion.div
@@ -149,18 +149,18 @@ export function DynamicsView({
         <Section title="Состав оценок" note="было → стало">
           <div className="space-y-2">
             {cmp.marksShift.map((m) => (
-              <div key={m.value} className="flex items-center gap-3 text-[13px]">
-                <span className={cn("flex size-6 items-center justify-center rounded-sm text-[12px] font-bold text-pillink", MARK_BG[m.value], m.value === "2" && "text-pillink2")}>
+              <div key={m.value} className="flex items-center gap-3 text-sm">
+                <span className={cn("flex size-6 items-center justify-center rounded-sm text-xs font-bold text-pillink", MARK_BG[m.value], m.value === "2" && "text-pillink2")}>
                   {m.value}
                 </span>
-                <span className="w-20 text-ink2">{m.prev} → <span className="font-semibold text-ink">{m.curr}</span></span>
+                <span className="w-28 text-ink2">{m.prev} → <span className="font-semibold text-ink">{m.curr}</span></span>
                 <span className={cn("font-semibold", m.delta > 0 ? (m.value === "2" || m.value === "3" ? "text-m2" : "text-m5") : m.delta < 0 ? (m.value === "2" || m.value === "3" ? "text-m5" : "text-m2") : "text-ink2")}>
                   {fmtDelta(m.delta, 0)}
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] leading-snug text-ink2">
+          <p className="mt-3 text-xs leading-snug text-ink2">
             Рост пятёрок и четвёрок — зелёный, рост троек и двоек — красный.
           </p>
         </Section>
@@ -184,10 +184,10 @@ export function DynamicsView({
                         <button
                           key={s.name}
                           onClick={() => onSelectStudent(s.name)}
-                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-[13px] transition-colors hover:border-rule"
+                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-sm transition-colors hover:border-rule"
                         >
                           <span className="font-medium">{s.name}</span>
-                          <span className="ml-auto flex items-center gap-1.5">
+                          <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
                             <Badge variant={categoryBadgeVariant(s.prevCategory ?? "")}>{s.prevCategory}</Badge>
                             <ArrowRight className="size-3.5 text-ink2" />
                             <Badge variant={categoryBadgeVariant(s.currCategory ?? "")}>{s.currCategory}</Badge>
@@ -205,10 +205,10 @@ export function DynamicsView({
                         <button
                           key={s.name}
                           onClick={() => onSelectStudent(s.name)}
-                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-[13px] transition-colors hover:border-rule"
+                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-sm transition-colors hover:border-rule"
                         >
                           <span className="font-medium">{s.name}</span>
-                          <span className="ml-auto flex items-center gap-1.5">
+                          <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
                             <Badge variant={categoryBadgeVariant(s.prevCategory ?? "")}>{s.prevCategory}</Badge>
                             <ArrowRight className="size-3.5 text-ink2" />
                             <Badge variant={categoryBadgeVariant(s.currCategory ?? "")}>{s.currCategory}</Badge>
@@ -226,10 +226,10 @@ export function DynamicsView({
                         <button
                           key={s.name}
                           onClick={() => onSelectStudent(s.name)}
-                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-[13px] transition-colors hover:border-rule"
+                          className="flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-control border border-rule2 bg-paper2 px-3 py-2 text-left text-sm transition-colors hover:border-rule"
                         >
                           <span className="font-medium">{s.name}</span>
-                          <span className="ml-auto flex items-center gap-1.5">
+                          <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5">
                             <Badge variant={categoryBadgeVariant(s.prevCategory ?? "")}>{s.prevCategory}</Badge>
                             <ArrowRight className="size-3.5 text-ink2" />
                             <Badge variant={categoryBadgeVariant(s.currCategory ?? "")}>{s.currCategory}</Badge>
@@ -253,7 +253,7 @@ export function DynamicsView({
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-m5">
                   <UserPlus className="size-4" /> Новые ученики
                 </div>
-                <ul className="space-y-1 text-[13px]">
+                <ul className="space-y-1 text-sm">
                   {cmp.newcomers.map((s) => (
                     <li key={s.name}>{s.name} · {fmtNum(s.currAvg)}</li>
                   ))}
@@ -265,7 +265,7 @@ export function DynamicsView({
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink2">
                   <UserMinus className="size-4" /> Выбыли из выгрузки
                 </div>
-                <ul className="space-y-1 text-[13px]">
+                <ul className="space-y-1 text-sm">
                   {cmp.leavers.map((s) => (
                     <li key={s.name}>{s.name} · был {fmtNum(s.prevAvg)}</li>
                   ))}

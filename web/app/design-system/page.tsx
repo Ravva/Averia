@@ -69,19 +69,19 @@ const typeScale = [
   { name: "Title", size: "30 / 1.15", weight: 600, sample: "Анализ успеваемости", cls: "text-3xl font-semibold tracking-tight" },
   { name: "Heading", size: "20 / 1.3", weight: 600, sample: "Средний балл по предметам", cls: "text-xl font-semibold" },
   { name: "Body", size: "16 / 1.5", weight: 400, sample: "Доля учеников, имеющих только оценки 4 и 5.", cls: "text-base" },
-  { name: "Small", size: "13 / 1.45", weight: 400, sample: "Источник: averageMarks.xlsx, класс 9-Ю.", cls: "text-[13px]" },
-  { name: "Micro", size: "11 / 1.2", weight: 600, sample: "КАЧЕСТВО ЗНАНИЙ", cls: "text-[11px] font-semibold uppercase tracking-[0.08em]" },
+  { name: "Caption", size: "16 / 1.43", weight: 400, sample: "Источник: averageMarks.xlsx, класс 9-Ю.", cls: "text-sm" },
+  { name: "Label", size: "16 / 1.33", weight: 600, sample: "КАЧЕСТВО ЗНАНИЙ", cls: "text-xs font-semibold uppercase tracking-[0.08em]" },
 ];
 
 function Swatch({ token, name, note }: { token: string; name: string; note: string }) {
   return (
-    <div className="group">
+    <div className="group wrap-anywhere">
       <div
         className="h-16 w-full rounded-lg border border-rule2"
         style={{ background: `var(${token})` }}
       />
       <div className="mt-2 text-sm font-medium">{name}</div>
-      <div className="font-mono text-[11px] text-ink2">{token}</div>
+      <div className="font-mono text-xs text-ink2">{token}</div>
       <div className="text-xs text-ink2">{note}</div>
     </div>
   );
@@ -89,9 +89,9 @@ function Swatch({ token, name, note }: { token: string; name: string; note: stri
 
 function SectionHeading({ id, title, note }: { id: string; title: string; note?: string }) {
   return (
-    <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-rule pb-3" id={id}>
+    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-rule pb-3" id={id}>
       <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-      {note && <span className="text-[13px] text-ink2">{note}</span>}
+      {note && <span className="text-sm text-ink2">{note}</span>}
     </div>
   );
 }
@@ -105,11 +105,11 @@ export default function DesignSystemPage() {
     <div className="min-h-screen bg-paper text-ink">
       {/* masthead */}
       <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-8 py-3.5">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-2 px-4 py-3.5 sm:px-8">
           <div className="flex items-baseline gap-3">
-            <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight"><Orbit className="size-5 text-brand" />Averia</span>
-            <span className="h-3.5 w-px bg-rule" />
-            <span className="text-[13px] text-ink2">Дизайн-система «Luminous Atlas»</span>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"><Orbit className="size-5 text-brand" />Averia</span>
+            <span className="hidden h-3.5 w-px bg-rule md:block" />
+            <span className="hidden text-sm text-ink2 md:block">Дизайн-система «Luminous Atlas»</span>
           </div>
           <button
             type="button"
@@ -122,10 +122,10 @@ export default function DesignSystemPage() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[180px_1fr] gap-10 px-8 py-10 max-lg:grid-cols-1">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[180px_1fr] gap-10 px-4 py-10 max-lg:grid-cols-1 sm:px-8">
         {/* rail */}
         <nav className="sticky top-24 self-start max-lg:static" aria-label="Содержание">
-          <ul className="space-y-1 text-[13px] max-lg:flex max-lg:flex-wrap max-lg:gap-2">
+          <ul className="space-y-1 text-sm max-lg:flex max-lg:flex-wrap max-lg:gap-2">
             {sections.map((s) => (
               <li key={s.id}>
                 <a
@@ -143,7 +143,7 @@ export default function DesignSystemPage() {
           {/* intro */}
           <div>
             <h1 className="text-3xl font-semibold tracking-tight">Дизайн-система Averia</h1>
-            <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-ink2">
+            <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-ink2">
               Световые поверхности и ясная типографика помогают читать школьную аналитику.
               Цвета оценок — единственные цвета рядов данных; голубой акцент оставлен
               для управления. Компоненты построены на ui-sdk, графики ниже иллюстративные.
@@ -154,25 +154,25 @@ export default function DesignSystemPage() {
           <section aria-labelledby="color">
             <SectionHeading id="color" title="Цвет" note="Токены — единственный источник цвета" />
             <h3 className="micro-label mb-4">Нейтральная шкала</h3>
-            <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
               {neutralRamp.map((n) => (
                 <Swatch key={n.token} token={n.token} name={n.name} note={n.note} />
               ))}
             </div>
 
             <h3 className="micro-label mb-4 mt-10">Палитра оценок</h3>
-            <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
               {grades.map((g) => (
-                <div key={g.token}>
+                <div key={g.token} className="wrap-anywhere">
                   <div
-                    className="flex h-16 items-center justify-between rounded-lg px-4"
+                    className="flex h-16 items-center justify-between rounded-lg px-2 sm:px-4"
                     style={{ background: `var(${g.token})` }}
                   >
                     <span className="text-2xl font-semibold text-white">{g.mark}</span>
                     <span className="font-mono text-xs text-white/85">{g.count} оц.</span>
                   </div>
                   <div className="mt-2 text-sm font-medium">{g.name}</div>
-                  <div className="font-mono text-[11px] text-ink2">
+                  <div className="font-mono text-xs text-ink2">
                     {g.light} · dark {g.dark}
                   </div>
                 </div>
@@ -180,11 +180,11 @@ export default function DesignSystemPage() {
             </div>
 
             <h3 className="micro-label mb-4 mt-10">Акцент</h3>
-            <div className="grid grid-cols-4 gap-5 max-md:grid-cols-2">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
               <Swatch token="--accent" name="Accent" note="интерактив, фокус, выделение" />
               <Swatch token="--accent-soft" name="Accent soft" note="подложка акцентных элементов" />
             </div>
-            <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-ink2">
+            <p className="mt-6 max-w-[62ch] text-sm leading-relaxed text-ink2">
               Цвет никогда не единственный носитель смысла: каждая оценка подписана числом и текстом.
               Контраст текста соответствует WCAG AA в обеих темах.
             </p>
@@ -197,16 +197,16 @@ export default function DesignSystemPage() {
               {typeScale.map((t) => (
                 <div key={t.name} className="flex items-baseline gap-6 py-4 max-md:flex-col max-md:gap-1">
                   <div className="w-28 shrink-0">
-                    <div className="text-[13px] font-medium">{t.name}</div>
-                    <div className="font-mono text-[11px] text-ink2">{t.size}</div>
+                    <div className="text-sm font-medium">{t.name}</div>
+                    <div className="font-mono text-xs text-ink2">{t.size}</div>
                   </div>
-                  <div className={`${t.cls} min-w-0 truncate`}>{t.sample}</div>
+                  <div className={`${t.cls} min-w-0 max-w-full wrap-anywhere`}>{t.sample}</div>
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-[13px] text-ink2">
+            <p className="mt-4 text-sm text-ink2">
               Числа в данных — <span className="font-mono">моноширинные</span> и табличные
-              (<code className="rounded bg-band px-1 py-0.5 font-mono text-[12px]">font-variant-numeric: tabular-nums</code>),
+              (<code className="rounded bg-band px-1 py-0.5 font-mono text-xs">font-variant-numeric: tabular-nums</code>),
               чтобы колонки не прыгали.
             </p>
           </section>
@@ -217,27 +217,27 @@ export default function DesignSystemPage() {
             <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
               <div>
                 <h3 className="micro-label mb-4">Радиусы</h3>
-                <div className="flex items-end gap-5">
+                <div className="flex flex-wrap items-end gap-5">
                   {[4, 6, 8, 12].map((r) => (
                     <div key={r} className="text-center">
                       <div
                         className="h-14 w-14 border border-rule bg-paper2"
                         style={{ borderRadius: r }}
                       />
-                      <div className="mt-2 font-mono text-[11px] text-ink2">{r}px</div>
+                      <div className="mt-2 font-mono text-xs text-ink2">{r}px</div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-4 text-[13px] text-ink2">
+                <p className="mt-4 text-sm text-ink2">
                   8 px — для кнопок, вкладок и выпадающих меню. Остальные радиусы — для других поверхностей.
                 </p>
               </div>
               <div>
                 <h3 className="micro-label mb-4">Линии</h3>
                 <div className="space-y-4">
-                  <div className="border-t border-rule pt-2 text-[13px] text-ink2">1px · Rule — разделы, таблицы</div>
-                  <div className="border-t border-rule2 pt-2 text-[13px] text-ink2">1px · Rule soft — строки, тонкие разделители</div>
-                  <div className="border-t-2 border-ink pt-2 text-[13px] text-ink2">2px · Ink — верхняя линия мастхеда</div>
+                  <div className="border-t border-rule pt-2 text-sm text-ink2">1px · Rule — разделы, таблицы</div>
+                  <div className="border-t border-rule2 pt-2 text-sm text-ink2">1px · Rule soft — строки, тонкие разделители</div>
+                  <div className="border-t-2 border-ink pt-2 text-sm text-ink2">2px · Ink — верхняя линия мастхеда</div>
                 </div>
               </div>
             </div>
@@ -328,7 +328,7 @@ export default function DesignSystemPage() {
               <div>
                 <h3 className="micro-label mb-3">Вкладки</h3>
                 <Tabs defaultValue="current">
-                  <TabsList className="flex gap-1 rounded-control border-b border-rule">
+                  <TabsList className="flex gap-1 overflow-x-auto rounded-control border-b border-rule">
                     {[
                       ["current", "Текущий срез"],
                       ["dynamics", "Динамика"],
@@ -383,7 +383,7 @@ export default function DesignSystemPage() {
                     </PopoverTrigger>
                     <PopoverContent sideOffset={8} className="w-64 rounded-lg border border-rule bg-paper2 p-4 shadow-2">
                       <PopoverTitle className="text-sm font-semibold">Качество знаний</PopoverTitle>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-ink2">
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink2">
                         Доля учеников, имеющих только оценки 4 и 5. Для 9-Ю — 64,3%.
                       </p>
                     </PopoverContent>
@@ -419,15 +419,15 @@ export default function DesignSystemPage() {
           {/* CHARTS */}
           <section aria-labelledby="charts">
             <SectionHeading id="charts" title="Графики" note="Иллюстративные данные · не отчёт класса" />
-            <div className="grid grid-cols-[1.6fr_1fr] gap-10 max-lg:grid-cols-1">
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
               <div>
                 <h3 className="micro-label mb-4">Средний балл по предметам</h3>
-                <SubjectsChart />
+                <div className="overflow-x-auto"><SubjectsChart /></div>
               </div>
               <div>
                 <h3 className="micro-label mb-4">Распределение оценок</h3>
                 <DistributionBar />
-                <p className="mt-5 text-[13px] leading-relaxed text-ink2">
+                <p className="mt-5 text-sm leading-relaxed text-ink2">
                   Каждый график дублирует цвет числом и подписью. Цвет столбца следует шкале
                   среднего балла: зелёный — от 4,50, жёлтый — от 4,00, оранжевый — от 3,50.
                 </p>
@@ -436,21 +436,21 @@ export default function DesignSystemPage() {
 
             <div className="mt-12">
               <h3 className="micro-label mb-4">Динамика среднего балла</h3>
-              <p className="mb-5 max-w-[62ch] text-[13px] leading-relaxed text-ink2">
+              <p className="mb-5 max-w-[62ch] text-sm leading-relaxed text-ink2">
                 Плавная кривая (сплайн Catmull-Rom) по срезам за учебный год. Область под линией
                 залита зелёным градиентом оценки «5», точки — иллюстративные срезы.
               </p>
-              <DynamicsLineChart />
+              <div className="overflow-x-auto"><DynamicsLineChart /></div>
             </div>
 
             <div className="mt-12">
               <h3 className="micro-label mb-4">Состав класса · изометрия</h3>
-              <p className="mb-5 max-w-[62ch] text-[13px] leading-relaxed text-ink2">
+              <p className="mb-5 max-w-[62ch] text-sm leading-relaxed text-ink2">
                 Слоистая изометрическая диаграмма в стиле vercel/docs-diagrams: парящие плоскости,
                 тонкие соединительные линии и выноски. Каждый слой — группа оценок с предметами
                 и числом учеников. Значения условные, не срез класса.
               </p>
-              <IsometricLayers />
+              <div className="overflow-x-auto"><IsometricLayers /></div>
             </div>
           </section>
 
@@ -461,7 +461,7 @@ export default function DesignSystemPage() {
               <div className="rounded-xl border border-rule bg-[#e9edf4] p-5 text-[#132136]">
                 <div className="micro-label mb-3" style={{ color: "#51647c" }}>Светлая</div>
                 <div className="text-2xl font-semibold tracking-tight">4,41</div>
-                <div className="mt-1 text-[13px]" style={{ color: "#51647c" }}>средний балл класса</div>
+                <div className="mt-1 text-sm" style={{ color: "#51647c" }}>средний балл класса</div>
                 <div className="mt-4 flex gap-1.5">
                   {grades.map((g) => (
                     <span key={g.token} className="h-3 flex-1 rounded-sm" style={{ background: g.light }} />
@@ -471,7 +471,7 @@ export default function DesignSystemPage() {
               <div className="rounded-xl border border-[#476181] bg-[#080f1e] p-5 text-[#f3f7ff]">
                 <div className="micro-label mb-3" style={{ color: "#b5c7e2" }}>Тёмная</div>
                 <div className="text-2xl font-semibold tracking-tight">4,41</div>
-                <div className="mt-1 text-[13px]" style={{ color: "#b5c7e2" }}>средний балл класса</div>
+                <div className="mt-1 text-sm" style={{ color: "#b5c7e2" }}>средний балл класса</div>
                 <div className="mt-4 flex gap-1.5">
                   {grades.map((g) => (
                     <span key={g.token} className="h-3 flex-1 rounded-sm" style={{ background: g.dark }} />
@@ -479,7 +479,7 @@ export default function DesignSystemPage() {
                 </div>
               </div>
             </div>
-            <p className="mt-5 max-w-[62ch] text-[13px] leading-relaxed text-ink2">
+            <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-ink2">
               Тёмная тема сохраняет глубину и световые акценты, а не инвертирует белую страницу.
               Цвета оценок становятся ярче; голубой акцент остаётся только у элементов управления.
             </p>

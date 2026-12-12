@@ -143,7 +143,7 @@ export default function UploadPage() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <span className="text-sm text-ink2">Класс</span>
         <Select value={classId} onValueChange={(v) => { setClassId(v); reset(); }}>
-          <SelectTrigger className="w-36" aria-label="Класс">
+          <SelectTrigger className="w-48" aria-label="Класс">
             <SelectValue placeholder="Выберите класс" />
           </SelectTrigger>
           <SelectContent>
@@ -255,7 +255,7 @@ export default function UploadPage() {
                 <Badge variant="secondary">{room?.name}</Badge>
                 <span className="ml-auto truncate text-xs text-ink2">{preview.fileName}</span>
               </div>
-              <div className="grid grid-cols-2 gap-4 border-t border-rule2 pt-4 sm:grid-cols-4">
+              <div className="grid gap-4 border-t border-rule2 pt-4 min-[22rem]:grid-cols-2 sm:grid-cols-4">
                 {[
                   { l: "Дата данных", v: payload.date },
                   { l: "Ученики", v: String(payload.kpis.students) },
@@ -268,7 +268,7 @@ export default function UploadPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 grid grid-cols-3 gap-4 border-t border-rule2 pt-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-3 border-t border-rule2 pt-4">
                 <div>
                   <div className="micro-label mb-1">Ср. балл</div>
                   <div className="text-lg font-semibold">{fmtNum(payload.kpis.avg)}</div>
@@ -301,8 +301,8 @@ export default function UploadPage() {
               </div>
             )}
 
-            <div className="flex gap-3">
-              <Button onClick={save} className="flex-1" disabled={saving}>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button onClick={save} className="sm:flex-1" disabled={saving}>
                 {saving ? <Loader2 className="animate-spin" /> : <Save />} Сохранить срез
               </Button>
               <Button variant="outline" onClick={reset} disabled={saving}>
@@ -325,7 +325,7 @@ export default function UploadPage() {
               <span className="text-base font-semibold text-m2">Не удалось разобрать файл</span>
             </div>
             <p className="mb-5 text-sm leading-relaxed text-ink2">{error}</p>
-            <Button variant="outline" onClick={reset}>Попробовать другой файл</Button>
+            <Button className="h-auto whitespace-normal" variant="outline" onClick={reset}>Попробовать другой файл</Button>
           </motion.div>
         )}
       </AnimatePresence>

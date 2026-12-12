@@ -85,15 +85,15 @@ export function SubjectsTable({ payload }: { payload: Payload }) {
 
   return (
     <div className="glass-surface overflow-x-auto p-3 sm:p-5">
-      <table className="atlas-table min-w-[680px]">
+      <table className="atlas-table min-w-[44rem]">
         <thead>
           <tr>
-            <SortTh label="Предмет" field="name" sort={sort} onSort={onSort} className="w-[30%]" />
-            <SortTh label="Средний балл" field="avg" sort={sort} onSort={onSort} className="w-[14%] text-right" />
+            <SortTh label="Предмет" field="name" sort={sort} onSort={onSort} className="w-[34%]" />
+            <SortTh label="Средний балл" field="avg" sort={sort} onSort={onSort} className="w-[20%] text-right" />
             {MARKS.map((mk) => (
               <th key={mk} className="cnt w-[7%]">{mk}</th>
             ))}
-            <SortTh label="Качество" field="quality" sort={sort} onSort={onSort} className="w-[12%] text-right" />
+            <SortTh label="Качество" field="quality" sort={sort} onSort={onSort} className="w-[18%] text-right" />
           </tr>
         </thead>
         <tbody className="text-base">
@@ -120,14 +120,14 @@ export function RankingTable({
 }) {
   return (
     <div className="glass-surface overflow-x-auto p-3 sm:p-5">
-      <table className="atlas-table min-w-[560px]">
+      <table className="atlas-table min-w-[40rem]">
         <thead>
           <tr>
-            <th className="w-[8%]">Место</th>
-            <th className="w-[38%]">Обучающийся</th>
-            <th className="w-[14%] text-right">Средний</th>
+            <th className="w-[14%]">Место</th>
+            <th className="w-[34%]">Обучающийся</th>
+            <th className="w-[18%] text-right">Средний</th>
             {MARKS.map((mk) => (
-              <th key={mk} className="cnt w-[10%]">{mk}</th>
+              <th key={mk} className="cnt w-[8.5%]">{mk}</th>
             ))}
           </tr>
         </thead>

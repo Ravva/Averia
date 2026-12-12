@@ -131,7 +131,7 @@ export default function InvitePage() {
                   {info.classNames.length > 0 && (
                     <>
                       {" "}для работы с классами{" "}
-                      <span className="inline-flex gap-1 align-middle">
+                      <span className="inline-flex max-w-full flex-wrap gap-1 align-middle">
                         {info.classNames.map((n) => (
                           <Badge key={n} variant="secondary">{n}</Badge>
                         ))}
@@ -203,7 +203,7 @@ export default function InvitePage() {
                 <Button type="submit" className="w-full" disabled={busy}>
                   <CheckCircle2 /> {busy ? "Создаём аккаунт…" : "Создать аккаунт"}
                 </Button>
-                <p className="text-center text-[11px] leading-relaxed text-ink2">
+                <p className="text-center text-xs leading-relaxed text-ink2">
                   Ссылка действует до{" "}
                   {new Date(info.expiresAt).toLocaleDateString("ru-RU")} и может быть
                   использована один раз.
