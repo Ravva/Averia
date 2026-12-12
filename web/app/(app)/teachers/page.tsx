@@ -175,7 +175,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
                     type="button"
                     onClick={() => setIsAdmin(false)}
                     className={cn(
-                      "cursor-pointer rounded-lg border p-3 text-left transition-all",
+                      "cursor-pointer rounded-control border p-3 text-left transition-all",
                       !isAdmin ? "border-primary bg-primary/10 text-ink ring-1 ring-primary" : "border-rule bg-paper2 text-ink2 hover:border-ink2",
                     )}
                   >
@@ -186,7 +186,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
                     type="button"
                     onClick={() => setIsAdmin(true)}
                     className={cn(
-                      "cursor-pointer rounded-lg border p-3 text-left transition-all",
+                      "cursor-pointer rounded-control border p-3 text-left transition-all",
                       isAdmin ? "border-primary bg-primary/10 text-ink ring-1 ring-primary" : "border-rule bg-paper2 text-ink2 hover:border-ink2",
                     )}
                   >
@@ -208,7 +208,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
                           setClassIds((ids) => (on ? ids.filter((x) => x !== c.id) : [...ids, c.id]))
                         }
                         className={cn(
-                          "cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition-all",
+                          "cursor-pointer rounded-control border px-3 py-1.5 text-sm font-medium transition-all",
                           on ? "border-primary bg-primary text-primary-foreground" : "border-rule bg-paper2 text-ink hover:border-ink2",
                         )}
                       >

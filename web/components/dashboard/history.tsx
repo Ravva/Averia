@@ -1,9 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import type { Snapshot } from "@/lib/types";
-import { useStore } from "@/lib/store";
 import { fmtDateTime, fmtNum, fmtPct, plural } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Rise, Section } from "./section";
@@ -12,27 +10,12 @@ import { HistoryChart } from "./charts";
 export function HistoryView({
   snapshots,
   canDelete,
+  onDelete,
 }: {
   snapshots: Snapshot[];
   canDelete: boolean;
+  onDelete?: (snapshot: Snapshot) => void;
 }) {
-  const { deleteSnapshot, restoreSnapshot } = useStore();
-
-  const onDelete = async (s: Snapshot) => {
-    try {
-      await deleteSnapshot(s.id);
-      toast(`Срез ${s.dataDate} удалён`, {
-        action: {
-          label: "Вернуть",
-          onClick: () => restoreSnapshot(s.id),
-        },
-        duration: 6000,
-      });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Не удалось удалить срез.");
-    }
-  };
-
   return (
     <div>
       {snapshots.length >= 2 && (
@@ -66,7 +49,7 @@ export function HistoryView({
                     <div>загружено</div>
                     <div>{fmtDateTime(s.uploadedAt)}</div>
                   </div>
-                  {canDelete && (
+                  {canDelete && onDelete && (
                     <Button
                       variant="ghost"
                       size="icon"

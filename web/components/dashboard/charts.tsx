@@ -32,8 +32,8 @@ export function SubjectsBarChart({ payload }: { payload: Payload }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1200);
 
-  /* One viewBox unit is one rendered pixel, so the chart type matches the
-     surrounding text instead of being scaled up with the container. */
+  /* Measure only for SVG coordinates. CSS sizes the plot in the same frame
+     as its container, without waiting for a ResizeObserver callback. */
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -70,14 +70,16 @@ export function SubjectsBarChart({ payload }: { payload: Payload }) {
   const valueRight = W - 14;
 
   return (
-    <div ref={wrapRef} className="min-w-[720px]">
+    // Reserve room for a native scrollbar within the card's bottom padding.
+    <div ref={wrapRef} className="-mb-5 overflow-x-auto" style={{ minHeight: `calc(${height}px + 1.25rem)` }}>
     <svg
       viewBox={`0 0 ${W} ${height}`}
-      width={W}
+      width="100%"
+      preserveAspectRatio="none"
       height={height}
       role="img"
       aria-label="Средний балл по предметам"
-      className="block"
+      className="block min-w-[720px]"
     >
       {ticks.map((t) => (
         <g key={t}>

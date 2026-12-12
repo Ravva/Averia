@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const classes = await listClasses();
+    const classes = await listClasses(admin);
     const classIds = (body.classIds ?? []).filter((id) => classes.some((c) => c.id === id));
     const role = body.isAdmin ? "admin" : "teacher";
 

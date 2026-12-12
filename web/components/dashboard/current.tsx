@@ -174,9 +174,7 @@ export function SubjectsCard({ payload }: { payload: Payload }) {
         <h3 className="text-xl font-bold tracking-tight">Средний балл по предметам</h3>
         <span className="text-[11px] text-ink2">цвет — уровень среднего · пунктир — деления шкалы</span>
       </div>
-      <div className="overflow-x-auto">
-        <SubjectsBarChart payload={payload} />
-      </div>
+      <SubjectsBarChart payload={payload} />
     </div>
   );
 }

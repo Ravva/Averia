@@ -20,6 +20,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectItemIndicator,
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select";
@@ -28,8 +29,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { Meter, MeterTrack, MeterIndicator, MeterLabel, MeterValue } from "@ui-sdk/react/meter";
 import { Field, FieldLabel, FieldDescription } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SubjectsChart, DistributionBar } from "@/components/design-system/charts";
 import { DynamicsLineChart, IsometricLayers } from "@/components/design-system/advanced-charts";
+
+const demoClasses = ["9-Ю", "7-Б", "10-В"];
+const secondaryAction = cn(buttonVariants({ variant: "outline" }));
 
 const sections = [
   { id: "color", label: "Цвет" },
@@ -93,7 +99,7 @@ function SectionHeading({ id, title, note }: { id: string; title: string; note?:
 export default function DesignSystemPage() {
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
-  const [region, setRegion] = useState<string | null>("9yu");
+  const [region, setRegion] = useState<string | null>(demoClasses[0]);
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -108,11 +114,10 @@ export default function DesignSystemPage() {
           <button
             type="button"
             onClick={() => setTheme(dark ? "light" : "dark")}
-            aria-pressed={dark}
-            className="inline-flex items-center gap-2 rounded-md border border-rule bg-paper2 px-3 py-1.5 text-[13px] font-medium transition-colors hover:border-ink2"
+            className={secondaryAction}
           >
-            {dark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-            {dark ? "Светлая тема" : "Тёмная тема"}
+            <span className="inline-flex items-center gap-2 dark:hidden"><Moon /> Тёмная тема</span>
+            <span className="hidden items-center gap-2 dark:inline-flex"><Sun /> Светлая тема</span>
           </button>
         </div>
       </header>
@@ -223,6 +228,9 @@ export default function DesignSystemPage() {
                     </div>
                   ))}
                 </div>
+                <p className="mt-4 text-[13px] text-ink2">
+                  8 px — для кнопок, вкладок и выпадающих меню. Остальные радиусы — для других поверхностей.
+                </p>
               </div>
               <div>
                 <h3 className="micro-label mb-4">Линии</h3>
@@ -244,16 +252,16 @@ export default function DesignSystemPage() {
               <div>
                 <h3 className="micro-label mb-4">Кнопки и переключатели</h3>
                 <div className="flex flex-wrap items-center gap-4">
-                  <Button className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-ink transition-opacity hover:opacity-90">
+                  <Button className={buttonVariants()}>
                     Основное действие
                   </Button>
-                  <Button className="rounded-md border border-rule bg-paper2 px-4 py-2 text-sm font-medium transition-colors hover:border-ink2">
+                  <Button className={secondaryAction}>
                     Вторичное
                   </Button>
-                  <Button disabled className="rounded-md border border-rule2 bg-band px-4 py-2 text-sm font-medium text-ink2 opacity-60">
+                  <Button disabled className={buttonVariants({ className: "data-disabled:opacity-100" })}>
                     Недоступно
                   </Button>
-                  <Toggle className="rounded-md border border-rule px-4 py-2 text-sm font-medium transition-colors data-pressed:bg-ink data-pressed:text-paper">
+                  <Toggle className={cn(secondaryAction, "data-pressed:bg-brand data-pressed:text-brand-ink")}>
                     Закладка
                   </Toggle>
                 </div>
@@ -264,16 +272,16 @@ export default function DesignSystemPage() {
                 <label className="flex cursor-pointer items-center gap-3 text-sm">
                   <Switch
                     defaultChecked
-                    className="flex h-5 w-9 items-center rounded-full bg-rule p-0.5 transition-colors data-checked:bg-brand"
+                    className="flex h-5 w-9 items-center rounded-full border-0 bg-input p-0.5 transition-colors data-checked:bg-brand"
                   >
-                    <SwitchThumb className="size-4 rounded-full bg-white shadow transition-transform data-checked:translate-x-4" />
+                    <SwitchThumb className="size-4 rounded-full bg-paper2 shadow data-checked:bg-brand-ink" />
                   </Switch>
                   Уведомления о срезах
                 </label>
                 <label className="flex cursor-pointer items-center gap-2.5 text-sm">
                   <Checkbox
                     defaultChecked
-                    className="flex size-4.5 items-center justify-center rounded border border-rule bg-paper2 data-checked:border-brand data-checked:bg-brand"
+                    className="flex size-4.5 items-center justify-center rounded border border-input bg-paper2 data-checked:border-brand data-checked:bg-brand"
                   >
                     <CheckboxIndicator>
                       <Check className="size-3.5 text-brand-ink" strokeWidth={3} />
@@ -287,19 +295,18 @@ export default function DesignSystemPage() {
               <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
                 <div>
                   <h3 className="micro-label mb-3">Выбор класса</h3>
-                  <Select items={["9-Ю", "7-Б", "10-В"]} value={region} onValueChange={setRegion}>
-                    <SelectTrigger aria-label="Выбор класса" className="flex w-full items-center justify-between rounded-md border border-rule bg-paper2 px-3 py-2 text-sm">
+                  <Select items={demoClasses} value={region} onValueChange={setRegion}>
+                    <SelectTrigger aria-label="Выбор класса" className="flex h-9 w-full items-center justify-between rounded-control border border-input bg-paper2 px-3 py-2 text-sm text-ink hover:border-ink2 data-open:border-brand">
                       <SelectValue placeholder="Выберите класс" />
-                      <span className="text-ink2">▾</span>
                     </SelectTrigger>
-                    <SelectContent className="rounded-lg border border-rule bg-paper2 p-1 shadow-2">
-                      {["9-Ю", "7-Б", "10-В"].map((c) => (
+                    <SelectContent className="rounded-control border border-input bg-paper2 p-1 text-ink shadow-2">
+                      {demoClasses.map((c) => (
                         <SelectItem
                           key={c}
                           value={c}
-                          className="cursor-default rounded-md px-3 py-1.5 text-sm data-highlighted:bg-brand-soft"
+                          className="cursor-pointer rounded-control px-3 py-1.5 text-sm data-highlighted:bg-brand-soft data-selected:font-semibold"
                         >
-                          {c}
+                          {c}<SelectItemIndicator className="ml-auto text-brand" />
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -309,7 +316,7 @@ export default function DesignSystemPage() {
                   <FieldLabel className="micro-label mb-3 block">Классный руководитель</FieldLabel>
                   <Input
                     placeholder="Учитель Иванова"
-                    className="w-full rounded-md border border-rule bg-paper2 px-3 py-2 text-sm placeholder:text-ink2/70"
+                    className="h-9 w-full rounded-control border border-input bg-paper2 px-3 py-2 text-sm text-ink placeholder:text-ink2 hover:border-ink2"
                   />
                   <FieldDescription className="mt-2 text-xs text-ink2">
                     Отображается в шапке отчёта для родительского собрания.
@@ -321,7 +328,7 @@ export default function DesignSystemPage() {
               <div>
                 <h3 className="micro-label mb-3">Вкладки</h3>
                 <Tabs defaultValue="current">
-                  <TabsList className="flex gap-1 border-b border-rule">
+                  <TabsList className="flex gap-1 rounded-control border-b border-rule">
                     {[
                       ["current", "Текущий срез"],
                       ["dynamics", "Динамика"],
@@ -330,7 +337,7 @@ export default function DesignSystemPage() {
                       <TabsTab
                         key={v}
                         value={v}
-                        className="border-b-2 border-transparent px-3 py-2 text-sm text-ink2 transition-colors data-selected:border-brand data-selected:text-ink"
+                        className="rounded-control border-b-2 border-transparent px-3 py-2 text-sm text-ink2 transition-colors data-selected:border-brand data-selected:text-ink"
                       >
                         {l}
                       </TabsTab>
@@ -353,7 +360,7 @@ export default function DesignSystemPage() {
                 <h3 className="micro-label mb-3">Оверлеи и подсказки</h3>
                 <div className="flex flex-wrap items-center gap-4">
                   <Dialog>
-                    <DialogTrigger className="rounded-md border border-rule bg-paper2 px-4 py-2 text-sm font-medium hover:border-ink2">
+                    <DialogTrigger className={secondaryAction}>
                       Открыть диалог
                     </DialogTrigger>
                     <DialogContent className="fixed left-1/2 top-1/2 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-rule bg-paper2 p-6 shadow-2">
@@ -362,8 +369,8 @@ export default function DesignSystemPage() {
                         Срез от 09.11.2026 будет удалён из истории класса 9-Ю. Действие нельзя отменить.
                       </DialogDescription>
                       <div className="mt-5 flex justify-end gap-3">
-                        <DialogClose className="rounded-md border border-rule px-4 py-2 text-sm">Отмена</DialogClose>
-                        <DialogClose className="rounded-md bg-m2 px-4 py-2 text-sm font-medium text-white">
+                        <DialogClose className={secondaryAction}>Отмена</DialogClose>
+                        <DialogClose className={buttonVariants({ variant: "destructive" })}>
                           Удалить
                         </DialogClose>
                       </div>
@@ -371,7 +378,7 @@ export default function DesignSystemPage() {
                   </Dialog>
 
                   <Popover>
-                    <PopoverTrigger className="rounded-md border border-rule bg-paper2 px-4 py-2 text-sm font-medium hover:border-ink2">
+                    <PopoverTrigger className={secondaryAction}>
                       Всплывающее окно
                     </PopoverTrigger>
                     <PopoverContent sideOffset={8} className="w-64 rounded-lg border border-rule bg-paper2 p-4 shadow-2">
@@ -383,7 +390,7 @@ export default function DesignSystemPage() {
                   </Popover>
 
                   <Tooltip>
-                    <TooltipTrigger className="rounded-md border border-rule bg-paper2 px-4 py-2 text-sm font-medium hover:border-ink2">
+                    <TooltipTrigger className={secondaryAction}>
                       Наведите курсор
                     </TooltipTrigger>
                     <TooltipContent sideOffset={6} className="rounded-md bg-ink px-2.5 py-1.5 text-xs text-paper shadow-1">

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { DATABASE_ID, ID, TABLES, tablesDb } from "@/lib/server/appwrite";
 import { requireAdmin, requireUser, AuthError } from "@/lib/server/session";
-import { listClasses } from "@/lib/server/repository";
+import { getClass, listClasses } from "@/lib/server/repository";
 import { CLASS_NAME_RE } from "@/lib/utils";
 
 export async function GET() {
   try {
-    await requireUser();
-    const classes = await listClasses();
+    const user = await requireUser();
+    const classes = await listClasses(user);
     return NextResponse.json({ classes });
   } catch (e) {
     if (e instanceof AuthError) {
@@ -18,8 +18,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  let admin;
   try {
-    await requireAdmin();
+    admin = await requireAdmin();
   } catch (e) {
     if (e instanceof AuthError) {
       return NextResponse.json({ error: e.message }, { status: e.status });
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const existing = await listClasses();
+  const existing = await listClasses(admin);
   if (existing.some((c) => c.name === name)) {
     return NextResponse.json({ error: `Класс ${name} уже существует.` }, { status: 409 });
   }
@@ -66,9 +67,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  let user;
+  let admin;
   try {
-    user = await requireUser();
+    admin = await requireAdmin();
   } catch (e) {
     if (e instanceof AuthError) {
       return NextResponse.json({ error: e.message }, { status: e.status });
@@ -89,46 +90,37 @@ export async function PATCH(request: Request) {
   } catch {
     return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
   }
-  if (!body.id) {
+  if (typeof body?.id !== "string" || !body.id) {
     return NextResponse.json({ error: "Не указан класс." }, { status: 400 });
   }
 
-  const existingClasses = await listClasses();
-  const targetClass = existingClasses.find((c) => c.id === body.id);
-  if (!targetClass) {
+  // The admin's undo action is the only operation on an archived class.
+  const targetClass = await getClass(body.id);
+  if (!targetClass || (targetClass.deletedAt && body.deletedAt !== null)) {
     return NextResponse.json({ error: "Класс не найден." }, { status: 404 });
   }
-
-  if (user.role !== "admin") {
-    if (body.name !== undefined || body.grade !== undefined || body.letter !== undefined || body.deletedAt !== undefined) {
-      return NextResponse.json({ error: "Недостаточно прав для изменения параметров класса." }, { status: 403 });
-    }
+  if (body.deletedAt != null && (typeof body.deletedAt !== "string" || !Number.isFinite(Date.parse(body.deletedAt)))) {
+    return NextResponse.json({ error: "Некорректная дата удаления." }, { status: 400 });
   }
 
   const data: Record<string, unknown> = {};
-  if (user.role === "admin") {
+  if (!targetClass.deletedAt) {
     if (body.name !== undefined) data.name = body.name;
     if (body.grade !== undefined) data.grade = Number(body.grade);
     if (body.letter !== undefined) data.letter = body.letter;
-    if (body.deletedAt !== undefined) data.deletedAt = body.deletedAt ?? "";
+    if (body.teacherIds !== undefined) data.teacherIds = body.teacherIds;
   }
-  if (body.teacherIds !== undefined) {
-    if (user.role !== "admin") {
-      if (!body.teacherIds.includes(user.id)) {
-        return NextResponse.json({ error: "Вы должны включить себя в список классных руководителей." }, { status: 400 });
-      }
-    }
-    data.teacherIds = body.teacherIds;
-  }
+  if (body.deletedAt !== undefined) data.deletedAt = body.deletedAt;
 
-  if (user.role === "admin" && body.name !== undefined) {
-    const name = String(body.name);
+  if (body.name !== undefined || targetClass.deletedAt) {
+    const name = targetClass.deletedAt ? targetClass.name : String(body.name);
     if (!CLASS_NAME_RE.test(name)) {
       return NextResponse.json(
         { error: "Формат: параллель 7–11 и одна заглавная буква, без дефиса. Например, 9А." },
         { status: 400 },
       );
     }
+    const existingClasses = await listClasses(admin);
     if (existingClasses.some((c) => c.name === name && c.id !== body.id)) {
       return NextResponse.json({ error: `Класс ${name} уже существует.` }, { status: 409 });
     }

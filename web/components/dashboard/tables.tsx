@@ -2,14 +2,31 @@
 
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import type { MarkCounts, Payload } from "@/lib/types";
 import { cn, fmtNum, fmtPct } from "@/lib/utils";
 
 const MARKS: (keyof MarkCounts)[] = ["5", "4", "3", "2"];
 
-function cntClass(counts: MarkCounts, mk: keyof MarkCounts, bold = false): string {
-  if (counts[mk] <= 0) return "cnt z";
-  return cn("cnt", `m${mk}`, bold && "has");
+function MarkCells({ counts, bold = false }: { counts: MarkCounts; bold?: boolean }) {
+  const reduceMotion = useReducedMotion();
+  return MARKS.map((mk, i) => {
+    const count = counts[mk];
+    if (count <= 0) return <td key={mk} className="cnt z">{count}</td>;
+
+    return (
+      <motion.td
+        key={mk}
+        className={cn("cnt", `m${mk}`, bold && "has")}
+        initial={false}
+        whileInView={reduceMotion ? undefined : { scale: [0.45, 1, 0.94, 1] }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: 0.55, delay: i * 0.08, times: [0, 0.6, 0.8, 1], ease: "easeOut" }}
+      >
+        {count}
+      </motion.td>
+    );
+  });
 }
 
 type Sort = { field: string; dir: 1 | -1 };
@@ -34,7 +51,7 @@ function SortTh({
       <button
         onClick={() => onSort(field)}
         className={cn(
-          "inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-ink",
+          "inline-flex cursor-pointer items-center gap-1 rounded-control transition-colors hover:text-ink",
           active && "text-ink",
         )}
       >
@@ -79,14 +96,12 @@ export function SubjectsTable({ payload }: { payload: Payload }) {
             <SortTh label="Качество" field="quality" sort={sort} onSort={onSort} className="w-[12%] text-right" />
           </tr>
         </thead>
-        <tbody>
+        <tbody className="text-base">
           {rows.map((s) => (
             <tr key={s.name}>
               <td className="truncate font-medium" title={s.name}>{s.name}</td>
               <td className="av">{fmtNum(s.avg)}</td>
-              {MARKS.map((mk) => (
-                <td key={mk} className={cntClass(s.counts, mk)}>{s.counts[mk]}</td>
-              ))}
+              <MarkCells counts={s.counts} />
               <td className="pc">{fmtPct(s.quality)}</td>
             </tr>
           ))}
@@ -116,17 +131,19 @@ export function RankingTable({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="text-base">
           {payload.ranking.map((r) => (
             <tr key={r.name} className="cursor-pointer" onClick={() => onSelect(r.name)}>
               <td className={cn("text-ink2", r.place <= 3 && "font-bold text-ink")}>
                 {r.place}
               </td>
-              <td className="truncate font-medium" title={r.name}>{r.name}</td>
+              <td className="font-medium">
+                <button type="button" className="block w-full cursor-pointer truncate rounded-control text-left hover:underline" title={r.name}>
+                  {r.name}
+                </button>
+              </td>
               <td className="av">{fmtNum(r.avg)}</td>
-              {MARKS.map((mk) => (
-                <td key={mk} className={cntClass(r.counts, mk, true)}>{r.counts[mk]}</td>
-              ))}
+              <MarkCells counts={r.counts} bold />
             </tr>
           ))}
         </tbody>

@@ -4,7 +4,7 @@ import { DATABASE_ID, TABLES, tablesDb, withRetry } from "./appwrite";
 import { listClasses } from "./repository";
 import { buildPayload } from "@/lib/arith";
 import { ParseError, readExport } from "@/lib/parse";
-import type { Payload } from "@/lib/types";
+import type { Payload, User } from "@/lib/types";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -27,8 +27,7 @@ export interface ParsedUpload {
 export async function parseUpload(
   classId: string,
   file: File,
-  userId: string,
-  isAdmin: boolean,
+  user: User,
 ): Promise<ParsedUpload> {
   if (!/\.(xlsx|xls)$/i.test(file.name)) {
     throw new UploadError("Нужен файл XLSX или XLS — экспорт «Averagemarks».", 400);
@@ -37,12 +36,8 @@ export async function parseUpload(
     throw new UploadError("Файл больше 10 МБ.", 413);
   }
 
-  const classes = await listClasses();
-  const room = classes.find((c) => c.id === classId);
+  const [room] = await listClasses(user, classId);
   if (!room) throw new UploadError("Класс не найден.", 404);
-  if (!isAdmin && !(room.teacherIds ?? []).includes(userId)) {
-    throw new UploadError("У вас нет доступа к этому классу.", 403);
-  }
 
   const buffer = await file.arrayBuffer();
   let parsed;
@@ -69,7 +64,7 @@ export async function parseUpload(
     tablesDb().listRows({
       databaseId: DATABASE_ID,
       tableId: TABLES.snapshots,
-      queries: [Query.equal("classId", room.id), Query.isNull("deletedAt"), Query.limit(500)],
+      queries: [Query.equal("classId", room.id), Query.isNull("deletedAt"), Query.select(["dataDate"]), Query.limit(500)],
     }),
   );
   const duplicateDate = (existing.rows as unknown as { dataDate: string }[]).some(

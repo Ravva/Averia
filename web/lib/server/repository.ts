@@ -1,7 +1,7 @@
 import "server-only";
 import { Query } from "node-appwrite";
 import { tablesDb, DATABASE_ID, TABLES, withRetry } from "./appwrite";
-import type { ClassRoom, Invite, InviteStatus, Payload, Role, Snapshot } from "@/lib/types";
+import type { ClassRoom, Invite, InviteStatus, Payload, Role, Snapshot, User } from "@/lib/types";
 
 interface Row {
   $id: string;
@@ -69,9 +69,19 @@ export async function listUsers() {
   return (rows.rows as unknown as Row[]).map(toUser);
 }
 
-export async function listClasses(includeDeleted = false) {
-  const queries: string[] = [Query.orderAsc("name"), Query.limit(500)];
-  if (!includeDeleted) queries.push(Query.isNull("deletedAt"));
+export function canAccessClass(user: User, room: ClassRoom) {
+  return Boolean(user.id && !room.deletedAt && (
+    user.role === "admin" || (user.role === "teacher" && room.teacherIds.includes(user.id))
+  ));
+}
+
+/** Scope at the database, then verify the exact assignment before using any IDs. */
+export async function listClasses(user: User, classId?: string) {
+  if (!user.id || (user.role !== "admin" && user.role !== "teacher")) return [];
+  if (classId !== undefined && !classId) return [];
+  const queries = [Query.isNull("deletedAt"), Query.orderAsc("name"), Query.limit(500)];
+  if (user.role === "teacher") queries.push(Query.containsAny("teacherIds", [user.id]));
+  if (classId !== undefined) queries.push(Query.equal("$id", classId));
   const rows = await withRetry(() =>
     tablesDb().listRows({
       databaseId: DATABASE_ID,
@@ -79,7 +89,10 @@ export async function listClasses(includeDeleted = false) {
       queries,
     }),
   );
-  return (rows.rows as unknown as Row[]).map(toClass);
+  return (rows.rows as unknown as Row[])
+    .map(toClass)
+    .filter((room) => (classId === undefined || room.id === classId) && canAccessClass(user, room))
+    .map((room) => user.role === "admin" ? room : { ...room, teacherIds: [user.id] });
 }
 
 export async function listInvites() {
@@ -93,17 +106,47 @@ export async function listInvites() {
   return (rows.rows as unknown as Row[]).map(toInvite);
 }
 
-export async function listSnapshots(classId?: string) {
-  const queries: string[] = [Query.orderAsc("uploadedAt"), Query.limit(1000)];
-  if (classId) queries.push(Query.equal("classId", classId));
-  const rows = await withRetry(() =>
-    tablesDb().listRows({
-      databaseId: DATABASE_ID,
-      tableId: TABLES.snapshots,
-      queries,
-    }),
-  );
-  return (rows.rows as unknown as Row[]).map(toSnapshot);
+// Every snapshot read, including lookup for restore, needs an explicit scope.
+// 100 Appwrite row IDs (<=36 chars each) fit the 4096-character query limit.
+async function snapshotRows(classIds: readonly string[], queries: string[]) {
+  const result: Row[] = [];
+  for (let i = 0; i < classIds.length; i += 100) {
+    const ids = classIds.slice(i, i + 100);
+    const rows = await withRetry(() =>
+      tablesDb().listRows({
+        databaseId: DATABASE_ID,
+        tableId: TABLES.snapshots,
+        queries: [Query.equal("classId", ids), ...queries],
+      }),
+    );
+    for (const row of rows.rows as unknown as Row[]) {
+      if (typeof row.classId === "string" && ids.includes(row.classId)) result.push(row);
+    }
+  }
+  return result;
+}
+
+/** Callers must derive these IDs from authorized classes, never raw request data. */
+export async function listSnapshotsForClasses(classIds: readonly string[]) {
+  const rows = await snapshotRows(classIds, [
+    Query.isNull("deletedAt"), Query.orderAsc("uploadedAt"), Query.limit(1000),
+  ]);
+  return rows.filter((row) => !row.deletedAt).map(toSnapshot)
+    .sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt));
+}
+
+export async function getClassData(user: User, classId?: string) {
+  const classes = await listClasses(user, classId);
+  const snapshots = await listSnapshotsForClasses(classes.map((room) => room.id));
+  return { classes, snapshots };
+}
+
+export async function canManageSnapshot(user: User, snapshotId: string) {
+  const classes = await listClasses(user);
+  const rows = await snapshotRows(classes.map((room) => room.id), [
+    Query.equal("$id", snapshotId), Query.select(["$id", "classId"]), Query.limit(1),
+  ]);
+  return rows.some((row) => row.$id === snapshotId);
 }
 
 export async function getInviteByToken(token: string): Promise<Invite | null> {

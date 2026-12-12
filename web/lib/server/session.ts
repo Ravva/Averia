@@ -121,7 +121,8 @@ export async function getUserById(userId: string): Promise<SessionUser> {
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) throw new AuthError("Требуется вход в систему.", 401);
+  if (!user?.id) throw new AuthError("Требуется вход в систему.", 401);
+  if (user.role !== "admin" && user.role !== "teacher") throw new AuthError("Недостаточно прав.", 403);
   return user;
 }
 

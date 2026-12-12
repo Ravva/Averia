@@ -1,0 +1,124 @@
+/* The sticky panel and main share one moving edge. The overlay controls don't
+   participate in its sizing and the content labels never reflow the icon rail. */
+.shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.details {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+  .shell {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .shell[data-collapsed="true"] {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .shell[data-collapsed="true"] .details {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .shell[data-collapsed="true"] .account:not(:hover, :focus-visible, [data-state="open"]) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 0;
+  border: 1px solid var(--rule-2);
+  background: linear-gradient(155deg, var(--glass-edge), transparent 80%), var(--glass);
+  box-shadow: inset 0 1px var(--glass-edge), var(--shadow-1);
+  backdrop-filter: blur(18px) saturate(135%);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.action svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent);
+  stroke-width: 1.9;
+}
+
+.action.theme {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.action.edge {
+  position: absolute;
+  /* Centered in the 2.75rem gap between the brand and navigation. */
+  top: 5.5rem;
+  right: -0.875rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  background-color: var(--paper-2);
+}
+
+.edge svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 2.25;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+  }
+}
+
+.action:focus-visible,
+.account:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.action:active {
+  background-color: var(--band);
+  box-shadow: inset 0 1px 3px var(--rule-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 64rem) {
+    .shell {
+      transition: grid-template-columns 260ms ease-in-out;
+    }
+
+    .details {
+      transition: opacity 140ms 100ms, visibility 0s 100ms;
+    }
+
+    .shell[data-collapsed="true"] .details {
+      transition: opacity 110ms, visibility 0s 110ms;
+    }
+  }
+
+  .account {
+    transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
+  }
+
+  .action {
+    transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 160ms, transform 180ms var(--ease-out);
+  }
+
+  .action:not(.edge):active {
+    transform: translateY(1px);
+  }
+}

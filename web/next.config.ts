@@ -16,6 +16,16 @@ if (existsSync(rootEnv)) {
   }
 }
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  async headers() {
+    return [{
+      source: "/parents/:path*",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet" },
+      ],
+    }];
+  },
+};
 
 export default nextConfig;

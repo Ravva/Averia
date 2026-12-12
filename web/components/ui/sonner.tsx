@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 function Toaster(props: ToasterProps) {
-  const { theme = "light" } = useTheme();
+  const { theme = "dark" } = useTheme();
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}

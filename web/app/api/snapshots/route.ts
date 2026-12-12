@@ -2,15 +2,20 @@ import { NextResponse } from "next/server";
 import { AppwriteException } from "node-appwrite";
 import { DATABASE_ID, ID, TABLES, tablesDb, withRetry } from "@/lib/server/appwrite";
 import { AuthError, requireUser } from "@/lib/server/session";
-import { listClasses, listSnapshots } from "@/lib/server/repository";
+import { canManageSnapshot, getClassData } from "@/lib/server/repository";
 import { parseUpload, UploadError } from "@/lib/server/upload";
 
 export async function GET(request: Request) {
   try {
-    await requireUser();
-    const url = new URL(request.url);
-    const classId = url.searchParams.get("classId") ?? undefined;
-    const snapshots = await listSnapshots(classId);
+    const user = await requireUser();
+    const ids = new URL(request.url).searchParams.getAll("classId");
+    if (ids.length > 1 || (ids.length === 1 && !ids[0].trim())) {
+      return NextResponse.json({ error: "Некорректный класс." }, { status: 400 });
+    }
+    const { classes, snapshots } = await getClassData(user, ids[0]);
+    if (ids.length && !classes.length) {
+      return NextResponse.json({ error: "Класс не найден." }, { status: 404 });
+    }
     return NextResponse.json({ snapshots });
   } catch (e) {
     if (e instanceof AuthError) {
@@ -37,7 +42,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Файл не передан." }, { status: 400 });
     }
 
-    const result = await parseUpload(classId, file, user.id, user.role === "admin");
+    const result = await parseUpload(classId, file, user);
 
     if (preview) {
       return NextResponse.json({
@@ -102,39 +107,21 @@ export async function PATCH(request: Request) {
     } catch {
       return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
     }
-    if (!body.id) {
+    if (typeof body?.id !== "string" || !body.id) {
       return NextResponse.json({ error: "Не указан срез." }, { status: 400 });
     }
-
-    let row: { $id: string; classId: string; uploadedBy: string } | undefined;
-    try {
-      row = (await tablesDb().getRow({
-        databaseId: DATABASE_ID,
-        tableId: TABLES.snapshots,
-        rowId: body.id,
-      })) as unknown as { $id: string; classId: string; uploadedBy: string };
-    } catch {
-      row = undefined;
+    if (body.deletedAt !== null && (typeof body.deletedAt !== "string" || !Number.isFinite(Date.parse(body.deletedAt)))) {
+      return NextResponse.json({ error: "Некорректная дата удаления." }, { status: 400 });
     }
-    if (!row) {
+    if (!await canManageSnapshot(user, body.id)) {
       return NextResponse.json({ error: "Срез не найден." }, { status: 404 });
-    }
-
-    const classes = await listClasses();
-    const room = classes.find((c) => c.id === row.classId);
-    const allowed =
-      user.role === "admin" ||
-      row.uploadedBy === user.id ||
-      (room?.teacherIds ?? []).includes(user.id);
-    if (!allowed) {
-      return NextResponse.json({ error: "Нет прав на этот срез." }, { status: 403 });
     }
 
     await tablesDb().updateRow({
       databaseId: DATABASE_ID,
       tableId: TABLES.snapshots,
       rowId: body.id,
-      data: { deletedAt: body.deletedAt ?? "" },
+      data: { deletedAt: body.deletedAt },
     });
     return NextResponse.json({ ok: true });
   } catch (e) {

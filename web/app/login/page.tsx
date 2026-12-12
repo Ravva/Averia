@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+const iconClass = "pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink2";
+const iconInputStyle = { paddingInlineStart: "2.25rem" };
+
 export default function LoginPage() {
   const { login } = useStore();
   const router = useRouter();
@@ -71,7 +74,7 @@ export default function LoginPage() {
       </motion.div>
 
       {/* form panel */}
-      <div className="flex flex-1 items-center justify-center px-6 py-12">
+      <div className="flex min-w-0 flex-1 items-center justify-center px-6 py-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -93,14 +96,14 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink2" />
+                <Mail aria-hidden="true" className={iconClass} />
                 <Input
                   id="email"
                   type="email"
                   required
                   autoComplete="email"
                   placeholder="you@school.ru"
-                  className="pl-9"
+                  style={iconInputStyle}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -112,14 +115,14 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <Label htmlFor="password">Пароль</Label>
               <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink2" />
+                <KeyRound aria-hidden="true" className={iconClass} />
                 <Input
                   id="password"
                   type="password"
                   required
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="pl-9"
+                  style={iconInputStyle}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);

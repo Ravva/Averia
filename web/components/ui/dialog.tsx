@@ -43,7 +43,7 @@ function DialogContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm text-ink2 opacity-70 transition-opacity hover:opacity-100 cursor-pointer">
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-control text-ink2 opacity-70 transition-opacity hover:opacity-100 cursor-pointer">
           <X className="size-4" />
           <span className="sr-only">Закрыть</span>
         </DialogPrimitive.Close>

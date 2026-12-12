@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 
 const GRADES = [7, 8, 9, 10, 11];
+const CLASS_CODE_TEXT = "font-display text-base leading-5 font-semibold";
 
 function ClassFormDialog({
   room,
@@ -98,14 +99,14 @@ function ClassFormDialog({
         <div className="space-y-4">
           <div className="flex items-end gap-3">
             <div className="space-y-1.5">
-              <Label>Параллель</Label>
+              <Label htmlFor="grade">Параллель</Label>
               <Select value={grade} onValueChange={(v) => { setGrade(v); setError(""); }}>
-                <SelectTrigger className="w-24" aria-label="Параллель">
+                <SelectTrigger id="grade" className={cn("w-24 py-1", CLASS_CODE_TEXT)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {GRADES.map((g) => (
-                    <SelectItem key={g} value={String(g)}>{g}</SelectItem>
+                    <SelectItem key={g} value={String(g)} className={CLASS_CODE_TEXT}>{g}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -117,7 +118,7 @@ function ClassFormDialog({
                 value={letter}
                 onChange={(e) => onLetterChange(e.target.value)}
                 placeholder="Ю"
-                className="w-20 text-center uppercase"
+                className={cn("w-20 text-center uppercase", CLASS_CODE_TEXT)}
                 maxLength={1}
               />
             </div>

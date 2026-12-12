@@ -26,5 +26,5 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  return <AppShell>{children}</AppShell>;
+  return <AppShell admin={currentUser.role === "admin"}>{children}</AppShell>;
 }

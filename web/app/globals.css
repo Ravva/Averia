@@ -1,10 +1,14 @@
+/* SDK behavior comes first; its optional appearance must not override utilities. */
+@layer ui-sdk;
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 @import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---- Luminous Atlas tokens ---- */
 :root {
+  color-scheme: light;
   /* neutral ramp (cool graphite) */
   --paper: #e9edf4;
   --paper-2: #ffffff;
@@ -41,11 +45,29 @@
   /* elevation */
   --shadow-1: 0 10px 32px rgba(24, 54, 96, 0.1);
   --shadow-2: 0 24px 70px rgba(17, 43, 84, 0.18);
+  --radius-control: 8px;
+  --control-border: color-mix(in srgb, var(--rule) 35%, var(--ink-2));
+  --ui-background: var(--paper-2);
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--band);
+  --ui-muted-foreground: var(--ink-2);
+  --ui-border: var(--rule-2);
+  --ui-input: var(--control-border);
+  --ui-primary: var(--accent);
+  --ui-primary-foreground: var(--accent-ink);
+  --ui-destructive: var(--m2);
+  --ui-ring: var(--accent);
+  --ui-ring-border: var(--accent);
+  --ui-overlay: var(--scrim);
+  --ui-shadow: var(--shadow-1);
+  --ui-radius: var(--radius-control);
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
+  color-scheme: dark;
+  --control-border: color-mix(in srgb, var(--rule) 75%, var(--ink-2));
   --paper: #080f1e;
   --paper-2: #12213a;
   --ink: #f3f7ff;
@@ -116,8 +138,8 @@
   --color-destructive: var(--m2);
   --color-destructive-foreground: var(--pill-ink-2);
   --color-border: var(--rule-2);
-  --color-input: var(--rule);
-  --color-ring: var(--ink-2);
+  --color-input: var(--control-border);
+  --color-ring: var(--accent);
 
   --font-sans: var(--font-golos), "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-golos), "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -130,6 +152,11 @@
 
   --shadow-1: var(--shadow-1);
   --shadow-2: var(--shadow-2);
+}
+
+/* Explicit opt-in above both the ui-sdk and Tailwind cascade layers. */
+.rounded-control {
+  border-radius: var(--radius-control);
 }
 
 html {

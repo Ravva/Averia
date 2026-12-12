@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import { api, ApiError } from "./api";
 import type { AppState, ClassRoom, Invite, Payload, Snapshot, User } from "./types";
 
@@ -45,6 +46,14 @@ interface StoreValue {
 const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  // The shared-class surface has its own HttpOnly session. Never initialise
+  // staff state or keep the previous staff provider mounted on a parent route.
+  if (path === "/parents" || path.startsWith("/parents/")) return children;
+  return <StaffStoreProvider>{children}</StaffStoreProvider>;
+}
+
+function StaffStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(EMPTY);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [hydrated, setHydrated] = useState(false);

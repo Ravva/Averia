@@ -95,6 +95,17 @@ const SPECS: TableSpec[] = [
     ],
   },
   {
+    // One private current grant per class. The class's Appwrite ID is the row ID.
+    id: "parent_grants",
+    name: "Родительский просмотр",
+    columns: [
+      { kind: "string", key: "digest", size: 64, required: true },
+      { kind: "datetime", key: "issuedAt", required: true },
+      { kind: "datetime", key: "expiresAt", required: true },
+    ],
+    indexes: [],
+  },
+  {
     id: "snapshots",
     name: "Срезы",
     columns: [

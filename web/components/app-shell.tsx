@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useTheme } from "next-themes";
 import {
   Orbit,
   LayoutDashboard,
-  Palette,
   LogOut,
   Menu,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronLeft,
+  ChevronRight,
   School,
   Sun,
   Upload,
@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -32,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import styles from "./app-shell.module.css";
 
 const NAV = [
   { href: "/dashboard", label: "Дашборд", icon: LayoutDashboard, admin: false },
@@ -39,45 +39,51 @@ const NAV = [
   { href: "/classes", label: "Классы", icon: School, admin: true },
   { href: "/teachers", label: "Учителя", icon: Users, admin: true },
 ];
+const PARENT_NAV = [{ href: "/parents", label: "Дашборд", icon: LayoutDashboard }];
 
 const SIDEBAR_KEY = "averia-sidebar-collapsed";
 
 function NavLinks({
   collapsed = false,
   onNavigate,
+  readOnly,
+  admin,
 }: {
   collapsed?: boolean;
   onNavigate?: () => void;
+  readOnly: boolean;
+  admin: boolean;
 }) {
   const pathname = usePathname();
-  const { currentUser } = useStore();
+  const items = readOnly ? PARENT_NAV : NAV.filter((item) => !item.admin || admin);
+  const reduced = useReducedMotion();
   return (
-    <nav className={cn("flex flex-col gap-1", collapsed ? "items-center px-2" : "px-3")}>
-      {NAV.filter((item) => !item.admin || currentUser?.role === "admin").map(
+    <nav className="flex flex-col gap-1 px-3">
+      {items.map(
         (item) => {
           const active = pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
+              prefetch={readOnly ? false : undefined}
               onClick={onNavigate}
               title={collapsed ? item.label : undefined}
               aria-label={item.label}
               className={cn(
-                "relative flex items-center gap-3 rounded-xl text-sm font-semibold transition-colors",
-                collapsed ? "size-11 justify-center" : "px-4 py-3",
+                "relative flex h-11 items-center gap-3 rounded-control pl-5 text-sm font-semibold transition-colors",
                 active ? "text-ink" : "text-ink2 hover:text-ink hover:bg-paper2/60",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="nav-active"
-                  className="absolute inset-0 rounded-xl bg-paper2/80 shadow-[0_8px_24px_rgba(16,46,89,.12)] ring-1 ring-[var(--glass-edge)]"
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  className="absolute inset-0 rounded-control bg-paper2/80 shadow-[0_8px_24px_rgba(16,46,89,.12)] ring-1 ring-[var(--glass-edge)]"
+                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
                 />
               )}
               <item.icon className="relative size-4 shrink-0" />
-              {!collapsed && <span className="relative">{item.label}</span>}
+              <span className={cn("relative", styles.details)}>{item.label}</span>
             </Link>
           );
         },
@@ -86,58 +92,64 @@ function NavLinks({
   );
 }
 
-function Brand({ collapsed = false }: { collapsed?: boolean }) {
+function Brand({ collapsed = false, onNavigate, readOnly }: {
+  collapsed?: boolean; onNavigate?: () => void; readOnly: boolean;
+}) {
   return (
     <Link
-      href="/dashboard"
-      className={cn("flex items-center gap-3 pt-9 pb-11", collapsed ? "justify-center px-2" : "px-6")}
+      href={readOnly ? "/parents" : "/dashboard"}
+      prefetch={readOnly ? false : undefined}
+      onClick={onNavigate}
+      aria-label="Averia"
+      title={collapsed ? "Averia" : undefined}
+      className="mt-9 mb-11 flex min-w-0 shrink-0 items-center gap-3 pl-[1.125rem]"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[var(--scene)] text-white shadow-[0_12px_28px_rgba(25,77,150,.28)] ring-1 ring-white/25">
         <Orbit className="size-5" />
       </span>
-      {!collapsed && (
-        <span className="leading-tight">
-          <span className="block text-xl font-bold tracking-tight">Averia<span className="text-brand">.</span></span>
-          <span className="block text-xs text-ink2">данные об успеваемости</span>
-        </span>
-      )}
+      <span className={cn("leading-tight", styles.details)}>
+        <span className="block text-xl font-bold tracking-tight">Averia<span className="text-brand">.</span></span>
+        <span className="block text-xs text-ink2">данные об успеваемости</span>
+      </span>
     </Link>
   );
 }
 
-function UserBlock({ collapsed = false }: { collapsed?: boolean }) {
+function UserBlock() {
   const { currentUser, logout } = useStore();
   const router = useRouter();
   if (!currentUser) return null;
+  const role = currentUser.role === "admin" ? "админ" : "учитель";
+  const identity = `${currentUser.name}, ${currentUser.email}, ${role}`;
   return (
-    <div className={cn("mt-auto pb-4", collapsed ? "px-2" : "px-3")}>
+    <div className="px-3 pb-4">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            title={collapsed ? currentUser.name : undefined}
+            type="button"
+            aria-label={`Меню пользователя: ${identity}`}
+            title={identity}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--glass-edge)] bg-[var(--glass)] text-left shadow-[var(--shadow-1)] transition-colors hover:bg-paper2",
-              collapsed ? "justify-center p-1.5" : "px-3 py-2.5",
+              "flex w-full cursor-pointer items-center gap-2.5 border border-[var(--glass-edge)] bg-[var(--glass)] py-2.5 pr-2 pl-[calc(0.75rem-1px)] text-left shadow-[var(--shadow-1)] hover:bg-paper2",
+              styles.account,
             )}
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               {currentUser.name.slice(0, 1)}
             </span>
-            {!collapsed && (
-              <>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-sm font-medium">{currentUser.name}</span>
-                  <span className="block truncate text-[11px] text-ink2">{currentUser.email}</span>
-                </span>
-                {currentUser.role === "admin" && (
-                  <Badge variant="secondary" className="shrink-0">админ</Badge>
-                )}
-              </>
-            )}
+            <span className={cn("flex flex-1 flex-col items-start gap-0.5", styles.details)}>
+              <span className="w-full truncate text-sm font-medium">{currentUser.name}</span>
+              <span className="w-full truncate text-[11px] text-ink2">{currentUser.email}</span>
+              <Badge variant="secondary">{role}</Badge>
+            </span>
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-60">
-          <DropdownMenuLabel>{currentUser.email}</DropdownMenuLabel>
+          <DropdownMenuLabel className="space-y-1 [overflow-wrap:anywhere]">
+            <span className="block text-ink">{currentUser.name}</span>
+            <span className="block font-normal">{currentUser.email}</span>
+            <Badge variant="secondary">{role}</Badge>
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={async () => {
@@ -153,132 +165,152 @@ function UserBlock({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+function ShellAction({ label, className = "rounded-control", ...props }: ComponentProps<"button"> & { label: string }) {
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="text-ink2 hover:text-ink"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={theme}
-          initial={{ rotate: -90, opacity: 0 }}
-          animate={{ rotate: 0, opacity: 1 }}
-          exit={{ rotate: 90, opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="block"
-        >
-          {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-        </motion.span>
-      </AnimatePresence>
-    </Button>
+    <button
+      {...props}
+      type="button"
+      aria-label={label}
+      title={label}
+      className={cn(styles.action, className)}
+    />
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  const reduced = useReducedMotion();
+  return (
+    <ShellAction
+      label={dark ? "Светлая тема" : "Тёмная тема"}
+      className={styles.theme}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+    >
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={dark ? "sun" : "moon"}
+          initial={reduced ? false : { rotate: -35, opacity: 0 }}
+          animate={{ rotate: 0, opacity: 1 }}
+          exit={reduced ? undefined : { rotate: 35, opacity: 0 }}
+          transition={{ duration: reduced ? 0 : 0.14 }}
+          className="col-start-1 row-start-1 flex"
+        >
+          {dark ? <Sun /> : <Moon />}
+        </motion.span>
+      </AnimatePresence>
+    </ShellAction>
+  );
+}
+
+export function AppShell({ children, readOnly = false, admin = false }: {
+  children: ReactNode; readOnly?: boolean; admin?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const { currentUser } = useStore();
+  const [resizing, setResizing] = useState(false);
+  // AppLayout mounts the shell after hydration. The first frame can use the saved width.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return typeof window !== "undefined" && localStorage.getItem(SIDEBAR_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  // Wrapping controls above the viewport must not move the page during the
+  // 260 ms resize. Restart the grace period on reversal; scrolling stays enabled.
+  useEffect(() => {
+    if (!resizing) return;
+    const timer = window.setTimeout(() => setResizing(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [collapsed, resizing]);
 
   useEffect(() => {
-    if (localStorage.getItem(SIDEBAR_KEY) === "1") setCollapsed(true);
-  }, []);
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [mobileOpen]);
 
   const toggleCollapsed = () => {
-    setCollapsed((c) => {
-      const next = !c;
+    const next = !collapsed;
+    setResizing(true);
+    setCollapsed(next);
+    try {
       localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0");
-      return next;
-    });
+    } catch {
+      // Storage can be disabled. Keep the menu functional for this session.
+    }
   };
 
   return (
-    <div className="relative z-10 flex min-h-screen">
+    <div
+      className={cn("relative z-10 grid min-h-screen", styles.shell)}
+      data-collapsed={collapsed}
+      style={{ overflowAnchor: resizing ? "none" : undefined }}
+    >
       {/* desktop sidebar — collapsible to a narrow rail */}
       <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-[var(--glass-edge)] bg-[var(--glass)] shadow-[8px_0_48px_rgba(20,48,89,.08)] backdrop-blur-2xl transition-[width] duration-300 ease-in-out lg:flex",
-          collapsed ? "w-20" : "w-64",
-        )}
+        id="primary-sidebar"
+        className="sticky top-0 z-30 hidden h-dvh min-w-0 self-start bg-[var(--glass)] shadow-[8px_0_48px_rgba(20,48,89,.08)] ring-1 ring-[var(--glass-edge)] backdrop-blur-2xl lg:block"
       >
-        <Brand collapsed={collapsed} />
-        <NavLinks collapsed={collapsed} />
-        <div className="mt-auto">
-          <div
-            className={cn(
-              "flex items-center pb-2",
-              collapsed ? "flex-col gap-1 px-2" : "justify-between px-5",
-            )}
-          >
-            {!collapsed && <span className="micro-label">Тема</span>}
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={collapsed ? "Развернуть меню" : "Свернуть меню"}
-              title={collapsed ? "Развернуть меню" : "Свернуть меню"}
-              onClick={toggleCollapsed}
-              className="text-ink2 hover:text-ink"
-            >
-              {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-            </Button>
+        <div className="flex h-full flex-col overflow-x-hidden overflow-y-auto">
+          <Brand readOnly={readOnly} collapsed={collapsed} />
+          <NavLinks readOnly={readOnly} admin={admin} collapsed={collapsed} />
+          <div className="mt-auto shrink-0 pt-6">
+            <div className="flex pb-3 pl-[1.125rem]">
+              <ThemeToggle />
+            </div>
+            {!readOnly && <UserBlock />}
           </div>
-          <UserBlock collapsed={collapsed} />
         </div>
+        <ShellAction
+          label={collapsed ? "Развернуть меню" : "Свернуть меню"}
+          className={cn("rounded-control", styles.edge)}
+          aria-expanded={!collapsed}
+          aria-controls="primary-sidebar"
+          onClick={toggleCollapsed}
+        >
+          {collapsed ? <ChevronRight /> : <ChevronLeft />}
+        </ShellAction>
       </aside>
 
-      {/* mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--glass-edge)] bg-[var(--glass)] px-4 backdrop-blur-2xl lg:hidden">
-        <Button variant="ghost" size="icon" aria-label="Меню" onClick={() => setMobileOpen(true)}>
-          <Menu className="size-5" />
-        </Button>
-        <span className="flex items-center gap-2 text-base font-bold"><Orbit className="size-5 text-brand" /> Averia</span>
-        <ThemeToggle />
-      </div>
-
-      {/* mobile drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-[var(--scrim)] lg:hidden"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-paper lg:hidden"
-            >
+      <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
+        <div className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--glass-edge)] bg-[var(--glass)] px-4 backdrop-blur-2xl lg:hidden">
+          <Dialog.Trigger asChild>
+            <ShellAction label="Меню"><Menu /></ShellAction>
+          </Dialog.Trigger>
+          <span className="flex items-center gap-2 text-base font-bold"><Orbit className="size-5 text-brand" /> Averia</span>
+          <ThemeToggle />
+        </div>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-[var(--scrim)] duration-200 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0" />
+          <Dialog.Content
+            asChild
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-full flex-col overflow-y-auto bg-paper shadow-xl duration-200 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-left motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:slide-out-to-left"
+          >
+            <aside>
+              <Dialog.Title className="sr-only">Главное меню</Dialog.Title>
               <div className="flex items-center justify-between pr-3">
-                <Brand />
-                <Button variant="ghost" size="icon" aria-label="Закрыть" onClick={() => setMobileOpen(false)}>
-                  <X className="size-5" />
-                </Button>
+                <Brand readOnly={readOnly} onNavigate={() => setMobileOpen(false)} />
+                <Dialog.Close asChild>
+                  <ShellAction label="Закрыть"><X /></ShellAction>
+                </Dialog.Close>
               </div>
-              <NavLinks onNavigate={() => setMobileOpen(false)} />
-              <div className="mt-auto">
-                <UserBlock />
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+              <NavLinks readOnly={readOnly} admin={admin} onNavigate={() => setMobileOpen(false)} />
+              {!readOnly && (
+                <div className="mt-auto pt-6">
+                  <UserBlock />
+                </div>
+              )}
+            </aside>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
-      <main
-        className={cn(
-          "min-w-0 flex-1 px-4 pt-24 pb-20 transition-[margin] duration-300 ease-in-out sm:px-7 lg:px-12 lg:pt-12",
-          collapsed ? "lg:ml-20" : "lg:ml-64",
-        )}
-      >
+      <main className="min-w-0 px-4 pt-24 pb-20 sm:px-7 lg:px-12 lg:pt-12">
         <div className="mx-auto max-w-[1480px]">{children}</div>
       </main>
     </div>

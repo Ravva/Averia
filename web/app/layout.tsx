@@ -4,7 +4,6 @@ import { ThemeProvider } from "next-themes";
 import { StoreProvider } from "@/lib/store";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import "@ui-sdk/core/web.css";
 import "./globals.css";
 
 const golos = Golos_Text({
@@ -34,7 +33,7 @@ export default function RootLayout({
       className={golos.variable}
     >
       <body className="grain antialiased">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <StoreProvider>
             <TooltipProvider delayDuration={200}>
               {children}
